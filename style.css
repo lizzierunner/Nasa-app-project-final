@@ -1,858 +1,1440 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+/* NASA Space Explorer - Vanilla CSS */
+/* Following NASA Brand Guidelines */
+/* Official NASA Colors: Blue (#0B3D91), Red (#FC3D21), White */
+/* Typography: Helvetica Neue, Arial, Roboto (system fallbacks) */
 
-:root{
-  /* NASA Official Colors */
-  --nasa-blue: #105BD8;      /* NASA Blue */
-  --nasa-red: #DD361C;       /* NASA Red */
-  --nasa-grey: #333333;      /* NASA Grey */
-  --nasa-white: #FFFFFF;     /* NASA White */
-  
-  /* Extended NASA Palette */
-  --nasa-dark-blue: #0B3D91; /* NASA Dark Blue */
-  --nasa-light-blue: #1C67E4; /* NASA Light Blue */
-  --nasa-accent: #4BB4E6;    /* NASA Accent Blue */
-  
-  /* UI Colors */
-  --ink: var(--nasa-grey);
-  --paper: var(--nasa-white);
-  --cloud: #F5F8FD;
-  --muted: #6B7280;
-  --ring: rgba(16, 91, 216, 0.25);
-  --radius: 16px;
-  --shadow: 0 10px 25px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.06);
-}
-
-/* NASA Official Typography Hierarchy */
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', system-ui, -apple-system, Segoe UI, sans-serif;
-  font-weight: 600;
-}
-
-.mono, .code, .technical {
-  font-family: 'DM Mono', monospace;
-}
-
-*{box-sizing:border-box}
-html,body{height:100%}
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-
-@keyframes shooting-star {
-  0% { 
-    transform: translateX(0) translateY(0) rotate(45deg);
-    opacity: 1;
-  }
-  100% { 
-    transform: translateX(-500px) translateY(500px) rotate(45deg);
-    opacity: 0;
-  }
-}
-
-.star-field {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, #090d1f, #121b3b);
-  overflow: hidden;
-  opacity: 0.97;
+/* ==================== CSS Variables ==================== */
+:root {
+    /* NASA Official Brand Colors */
+    /* Primary Blue - NASA's signature color, used in logo and official materials */
+    --nasa-blue: #0B3D91;
+    
+    /* NASA Red - The "meatball" logo accent color */
+    --nasa-red: #FC3D21;
+    
+    /* Secondary Blue - Lighter blue for accents and gradients */
+    --nasa-light-blue: #4B9FD5;
+    
+    /* Accent Gold - For highlights and special elements */
+    --nasa-gold: #FFD700;
+    
+    /* Additional NASA-approved colors */
+    --nasa-dark-blue: #093375;  /* Darker shade of NASA blue */
+    --nasa-white: #FFFFFF;
+    --nasa-black: #000000;
+    
+    /* Theme Colors */
+    --background: #000000;  /* Deep space black */
+    --foreground: #ffffff;  /* Pure white for text */
+    --card-bg: #0a0a0a;     /* Slightly lighter than background */
+    --muted-bg: #1a1a1a;    /* For subtle backgrounds */
+    --border: rgba(255, 255, 255, 0.1);
+    --text-muted: #a0a0a0;
+    --text-light: #d1d5db;
+    --text-gray: #6b7280;
+    
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    --spacing-2xl: 4rem;
+    --spacing-3xl: 5rem;
+    
+    /* Border Radius */
+    --radius: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    
+    /* Transitions */
+    --transition: all 0.3s ease;
+    --transition-slow: all 0.5s ease;
+    
+    /* Shadows */
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.3);
 }
 
-.star {
-  position: absolute;
-  background: white;
-  border-radius: 50%;
-  opacity: 0.3;
-  animation: twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
-  animation-delay: var(--twinkle-delay, 0s);
+/* ==================== Reset & Base ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-.shooting-star {
-  position: absolute;
-  width: 100px;
-  height: 1px;
-  background: linear-gradient(90deg, white, transparent);
-  opacity: 0;
-  animation: shooting-star 3s linear infinite;
-  animation-delay: var(--shooting-delay, 0s);
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    font-size: 16px;
 }
 
-body{
-  margin: 0;
-  font-family: 'Public Sans', system-ui, -apple-system, Segoe UI, sans-serif;
-  color: var(--ink);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-  overflow-x: hidden;
+body {
+    /* NASA's official typeface is Helvetica Neue */
+    /* Using Roboto as web-safe alternative with system font fallbacks */
+    font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
 }
 
-/* Header - NASA Style */
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }
 
-header{
-  background: var(--nasa-dark-blue);
-  background: linear-gradient(-45deg, 
-    var(--nasa-dark-blue),
-    #1a4f9c,
-    #2d3b72,
-    var(--nasa-accent)
-  );
-  background-size: 400% 400%;
-  animation: gradientShift 15s ease infinite;
-  color: var(--paper);
-  padding: 1.25rem clamp(1rem, 2vw, 2rem);
-  position: sticky; 
-  top: 0; 
-  z-index: 10;
-  box-shadow: 0 4px 16px rgba(0,0,0,.15),
-              0 0 30px rgba(75, 180, 230, 0.15);
-  border-bottom: 4px solid var(--nasa-red);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.brand{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
-.brand .logo{
-  width: 50px; 
-  height: 50px; 
-  border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.9);
-  box-shadow: 0 0 0 2px rgba(255,255,255,.3);
-  object-fit: cover;
-  background: white;
-  padding: 2px;
-}
-.brand h1{ 
-  font-size: clamp(1.2rem, 2.4vw, 1.8rem); 
-  margin:0; 
-  letter-spacing: 0.5px; 
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.sub{ 
-  font-size: 0.95rem; 
-  opacity: 0.95; 
-  margin-top: 0.2rem;
-  font-weight: 400;
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
-/* Music Recommendation Section */
-.music-recommendation {
-  background: linear-gradient(135deg, #1a2040, #2a3860);
-  border: 1px solid rgba(75, 180, 230, 0.3);
-  border-radius: 15px;
-  margin: 1rem 0;
-  padding: 0;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(75, 180, 230, 0.1);
-  transition: all 0.3s ease;
-  animation: musicSlideIn 0.8s ease-out;
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
 }
 
-.music-recommendation:hover {
-  border-color: rgba(75, 180, 230, 0.6);
-  box-shadow: 0 6px 25px rgba(75, 180, 230, 0.2);
-  transform: translateY(-2px);
+/* ==================== Typography ==================== */
+/* NASA uses clean, professional sans-serif fonts */
+/* Font stack provides best available font for each system */
+
+h1 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: var(--spacing-md);
 }
 
-.music-content {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  position: relative;
+h2 {
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: var(--spacing-md);
 }
 
-.music-icon {
-  font-size: 2rem;
-  animation: musicPulse 2s ease-in-out infinite;
+h3 {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: var(--spacing-sm);
 }
 
-.music-info {
-  flex: 1;
-  min-width: 0;
+h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: var(--spacing-sm);
 }
 
-.music-info h3 {
-  margin: 0 0 0.25rem 0;
-  color: var(--nasa-blue);
-  font-size: 1.1rem;
-  font-weight: 600;
+p {
+    font-size: 1rem;
+    line-height: 1.6;
 }
 
-.music-info p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
+/* ==================== Utilities ==================== */
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
 }
 
-.spotify-link {
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.3s ease;
-  border-radius: 10px;
-  padding: 0.5rem;
-  margin: -0.5rem;
+.section {
+    padding: var(--spacing-3xl) 0;
 }
 
-.spotify-link:hover {
-  background: rgba(75, 180, 230, 0.1);
-  transform: scale(1.02);
-}
-
-.spotify-track {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: linear-gradient(135deg, rgba(29, 185, 84, 0.1), rgba(30, 215, 96, 0.1));
-  border: 1px solid rgba(29, 185, 84, 0.3);
-  border-radius: 8px;
-  padding: 0.75rem;
-  min-width: 200px;
-  transition: all 0.3s ease;
-}
-
-.spotify-track:hover {
-  border-color: rgba(29, 185, 84, 0.6);
-  background: linear-gradient(135deg, rgba(29, 185, 84, 0.15), rgba(30, 215, 96, 0.15));
-}
-
-.spotify-icon {
-  font-size: 1.5rem;
-  color: #1db954;
-}
-
-.track-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-}
-
-.track-title {
-  font-weight: 600;
-  color: white;
-  font-size: 0.95rem;
-}
-
-.platform {
-  font-size: 0.8rem;
-  color: #1db954;
-  font-weight: 500;
-}
-
-.external-icon {
-  opacity: 0.7;
-  transition: all 0.3s ease;
-}
-
-.spotify-link:hover .external-icon {
-  opacity: 1;
-  transform: translate(2px, -2px);
-}
-
-.music-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 1.2rem;
-  cursor: pointer;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.music-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
-  transform: scale(1.1);
-}
-
-.music-recommendation.hidden {
-  display: none;
-}
-
-/* Music Animations */
-@keyframes musicSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes musicPulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-  }
-}
-
-/* Responsive Design for Music Section */
-@media (max-width: 768px) {
-  .music-content {
-    flex-direction: column;
+.section-header {
     text-align: center;
-    gap: 0.75rem;
-  }
-  
-  .spotify-track {
-    min-width: auto;
+    margin-bottom: var(--spacing-xl);
+}
+
+.section-description {
+    max-width: 42rem;
+    margin: 0 auto;
+    color: var(--text-muted);
+}
+
+/* ==================== Navigation ==================== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    transition: var(--transition);
+    animation: slideDown 0.6s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.navbar.scrolled {
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+}
+
+.nav-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 600;
+}
+
+/* Official NASA Logo (Meatball) styling */
+.nasa-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%; /* Makes the logo circular */
+    object-fit: cover; /* Ensures proper image scaling */
+}
+
+.brand-text {
+    display: none;
+}
+
+.nav-links {
+    display: none;
+    gap: var(--spacing-lg);
+}
+
+.nav-link {
+    color: var(--text-muted);
+    transition: var(--transition);
+    position: relative;
+    padding-bottom: 4px;
+}
+
+.nav-link:hover {
+    color: var(--foreground);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--nasa-red);
+    transition: var(--transition);
+}
+
+.nav-link:hover::after {
     width: 100%;
-  }
-  
-  .music-info {
+}
+
+.nav-cta {
+    background: var(--nasa-blue);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 500;
+    transition: var(--transition);
+    display: none;
+}
+
+.nav-cta:hover {
+    background: var(--nasa-dark-blue);
+}
+
+.mobile-menu-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.hamburger {
+    position: relative;
+    width: 24px;
+    height: 2px;
+    background: white;
+    transition: var(--transition);
+}
+
+.hamburger::before,
+.hamburger::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 2px;
+    background: white;
+    transition: var(--transition);
+}
+
+.hamburger::before {
+    top: -8px;
+}
+
+.hamburger::after {
+    bottom: -8px;
+}
+
+.mobile-menu-btn.active .hamburger {
+    background: transparent;
+}
+
+.mobile-menu-btn.active .hamburger::before {
+    top: 0;
+    transform: rotate(45deg);
+}
+
+.mobile-menu-btn.active .hamburger::after {
+    bottom: 0;
+    transform: rotate(-45deg);
+}
+
+/* Mobile Menu */
+.mobile-menu {
+    position: fixed;
+    inset: 0;
+    background: var(--background);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.mobile-menu.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.mobile-menu-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-lg);
+}
+
+.mobile-link {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    transition: var(--transition);
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.mobile-menu.active .mobile-link {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+
+.mobile-menu.active .mobile-link:nth-child(1) { animation-delay: 0s; }
+.mobile-menu.active .mobile-link:nth-child(2) { animation-delay: 0.1s; }
+.mobile-menu.active .mobile-link:nth-child(3) { animation-delay: 0.2s; }
+.mobile-menu.active .mobile-link:nth-child(4) { animation-delay: 0.3s; }
+.mobile-menu.active .mobile-cta { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mobile-link:hover {
+    color: var(--foreground);
+}
+
+/* ==================== Hero Section ==================== */
+.hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.hero-background {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.6),
+        rgba(0, 0, 0, 0.4),
+        rgba(0, 0, 0, 1)
+    );
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
     text-align: center;
-  }
+    padding: var(--spacing-md);
+    max-width: 1000px;
 }
 
-/* Toolbar */
-.toolbar{ display:grid; grid-template-columns: 1fr; gap:.75rem; margin-top:.75rem; }
-.controls{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:end; }
-label{ font-size:.85rem; display:block; margin-bottom:.25rem; color:#e7ecff; }
-input[type="date"]{
-  padding:.6rem .7rem; border-radius:10px; border:1px solid rgba(255,255,255,.35);
-  background: rgba(255,255,255,.12); color:#fff; outline:none;
-}
-input[type="date"]:focus{ box-shadow: 0 0 0 4px var(--ring); }
-button{
-  background: var(--nasa-red);
-  color: var(--paper);
-  border: 0;
-  cursor: pointer;
-  padding: 0.8rem 1.2rem;
-  border-radius: 4px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  font-size: 0.95rem;
-  box-shadow: var(--shadow);
-  transition: all 0.2s ease;
-}
-button:hover{ 
-  background: var(--nasa-dark-blue);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,.15);
-}
-button:active{ 
-  transform: translateY(0);
-  background: var(--nasa-light-blue);
+.hero-title {
+    margin-bottom: var(--spacing-md);
 }
 
-.fact{
-  background: var(--nasa-dark-blue);
-  border: 1px solid rgba(255,255,255,.15);
-  color: var(--paper);
-  padding: 1rem 1.25rem;
-  border-radius: 4px;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.fact b{ 
-  color: var(--nasa-accent);
-  font-weight: 600;
-  display: block;
-  margin-bottom: 0.25rem;
+.hero-title-line {
+    display: block;
+    color: white;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.2s forwards;
 }
 
-main{ 
-  padding: 1.25rem clamp(1rem, 2vw, 2rem);
-  position: relative;
+.hero-title-gradient {
+    display: block;
+    background: linear-gradient(to right, var(--nasa-blue), var(--nasa-light-blue), var(--nasa-red));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.2s forwards;
 }
 
-main::before {
-  content: '';
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 300px;
-  height: 300px;
-  background: url('img/nasa-worm-logo.png') center/contain no-repeat;
-  opacity: 0.03;
-  z-index: -2;
-  pointer-events: none;
+.hero-description {
+    font-size: 1.25rem;
+    max-width: 42rem;
+    margin: 0 auto var(--spacing-lg);
+    color: var(--text-light);
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.4s forwards;
 }
 
-/* Status / loading */
-.status{ margin:.5rem 0 1rem; color:var(--muted); font-size:.95rem }
-.loading{ display: none; align-items:center; gap:.6rem; color:var(--nasa-blue); font-weight:600; }
-.loading .spinner{
-  width:18px; height:18px; border:3px solid #cfe0ff; border-top-color: var(--nasa-blue);
-  border-radius:50%; animation:spin 1s linear infinite;
-}
-@keyframes spin { to{ transform: rotate(360deg)} }
-
-/* Gallery */
-.gallery{
-  display:grid; gap:1rem;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-}
-.card{
-  background: var(--paper);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  position: relative;
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-  border: 1px solid rgba(0,0,0,.08);
-  cursor: pointer;
-  transform: translateZ(0); /* Force hardware acceleration */
-  will-change: transform, box-shadow; /* Optimize animations */
-}
-.card:hover {
-  transform: translateY(-8px) translateZ(0);
-  box-shadow: 0 20px 40px rgba(0,0,0,.12), 0 8px 16px rgba(0,0,0,.08);
-  border-color: var(--nasa-accent);
-}
-.card:active {
-  transform: translateY(-2px) translateZ(0);
-  transition-duration: 0.1s;
-}
-.thumb-wrap{ 
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16/10;
-  background: var(--cloud);
-}
-.thumb-wrap::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, 
-    rgba(255,255,255,0) 0%,
-    rgba(255,255,255,0.03) 100%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  z-index: 1;
-  pointer-events: none;
-}
-.card:hover .thumb-wrap::before {
-  opacity: 1;
-}
-.thumb{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1);
-  transform-origin: center center;
-  backface-visibility: hidden; /* Prevent flickering */
-}
-/* Enhanced Hover Zoom */
-.card:hover .thumb{ 
-  transform: scale(1.12);
-}
-.badge{
-  position: absolute;
-  inset: auto 12px 12px auto;
-  z-index: 1;
-  background: var(--nasa-dark-blue);
-  color: var(--paper);
-  font-size: 0.7rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 3px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.2);
-}
-.meta{ padding:.85rem 1rem }
-.title{ font-weight:800; line-height:1.2; margin:0 0 .35rem }
-.date{ font-size:.9rem; color:var(--muted) }
-
-/* Modal */
-.modal{ 
-  position: fixed; 
-  inset:0; 
-  background: rgba(10,15,30,.7); 
-  display:none; 
-  align-items:center; 
-  justify-content:center; 
-  padding:1rem; 
-  z-index:100;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.modal[aria-hidden="false"]{ 
-  display:flex;
-}
-.modal-dialog{
-  background: linear-gradient(180deg, #0b1224, #121b3b);
-  color:#e9f0ff; 
-  width:min(1100px, 95vw); 
-  max-height: 90vh;
-  border-radius: 24px; 
-  overflow:hidden; 
-  box-shadow: 0 25px 70px rgba(0,0,0,.55),
-              0 0 0 1px rgba(255,255,255,0.1);
-  display:grid; 
-  grid-template-rows: auto 1fr auto;
-  transform: translateZ(0);
-  will-change: transform, opacity;
-}
-.modal-header{
-  display:flex; justify-content:space-between; align-items:center; padding: .9rem 1rem;
-  background: linear-gradient(180deg, #101a34, #0b1224);
-  border-bottom:1px solid rgba(255,255,255,.08);
-}
-.modal-title{ font-weight:800; font-size:1.05rem; margin:0; letter-spacing:.3px }
-.close{
-  background: transparent; border:1px solid rgba(255,255,255,.25); color:#fff;
-  padding:.45rem .7rem; border-radius:10px; box-shadow:none; font-weight:700;
-}
-.modal-media{ overflow:auto; background:#0d1429; padding:0; display:grid; place-items:center; }
-.modal-media img, .modal-media iframe, .modal-media video{ max-width:100%; height:auto; display:block; }
-.modal-body{
-  padding: 1rem; color:#cfe0ff; font-size:.98rem; line-height:1.5;
-  border-top:1px solid rgba(255,255,255,.06);
-  background: #0b1224;
-}
-.kbd{
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background:#111827; color:#e5e7eb; padding:.12rem .4rem; border-radius:6px; border:1px solid #374151; font-size:.85em
+.hero-buttons {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-2xl);
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.6s forwards;
 }
 
-/* Layout helper */
-.grid-2{ display:grid; gap:1rem; grid-template-columns: 1fr; margin-top:1rem; }
-@media (min-width: 860px){
-  .toolbar{ grid-template-columns: 1fr auto }
-  .grid-2{ grid-template-columns: 1fr 1fr }
+.scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: var(--transition);
+    opacity: 0;
+    animation: fadeIn 1s ease-out 1s forwards;
 }
 
-/* Footer note */
-footer{ color:var(--muted); font-size:.9rem; padding:2rem 1rem 3rem; text-align:center }
-.note{ background:#fff; border:1px dashed #cbd5e1; border-radius:14px; padding:1rem; display:inline-block }
-
-/* NASA Footer */
-.nasa-footer {
-  background: linear-gradient(180deg, #0b1224, #090d1f);
-  color: var(--paper);
-  padding: 2rem 1rem;
-  text-align: center;
-  border-top: 3px solid var(--nasa-blue);
-  margin-top: 3rem;
+.scroll-indicator:hover {
+    color: white;
 }
 
-.footer-content {
-  max-width: 800px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+.scroll-icon {
+    animation: bounce 1.5s infinite;
+}
+
+/* ==================== Buttons ==================== */
+.btn {
+    padding: 0.875rem 2rem;
+    border-radius: var(--radius);
+    font-weight: 500;
+    font-size: 1rem;
+    transition: var(--transition);
+    display: inline-block;
+}
+
+.btn-primary {
+    background: var(--nasa-blue);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--nasa-dark-blue);
+}
+
+.btn-outline {
+    border: 2px solid white;
+    color: white;
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ==================== Badge ==================== */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-full);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: var(--spacing-md);
+}
+
+.badge-blue {
+    background: var(--nasa-blue);
+    color: white;
+}
+
+.badge-red {
+    background: var(--nasa-red);
+    color: white;
+}
+
+/* ==================== Explore Section ==================== */
+.explore-section {
+    background: linear-gradient(to bottom, #0a0a0a, var(--background));
+}
+
+.explore-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+}
+
+.explore-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    /* Smooth transition for lift effect */
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.3s ease,
+                box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.explore-card:hover {
+    /* Lift card up on hover */
+    transform: translateY(-8px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.explore-card-image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+
+.explore-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Smooth scale transition for zoom effect */
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scale up image on hover for zoom effect */
+.explore-card:hover .explore-card-image img {
+    transform: scale(1.15);
+}
+
+.explore-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.explore-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.explore-card-content {
+    padding: var(--spacing-md);
+}
+
+.explore-card-content p {
+    color: var(--text-muted);
+}
+
+/* ==================== APOD Section ==================== */
+.apod-section {
+    background: var(--background);
+}
+
+.apod-card {
+    background: linear-gradient(135deg, var(--card-bg), var(--muted-bg));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.apod-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    aspect-ratio: 16 / 9;
+}
+
+.apod-content {
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.apod-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.apod-explanation {
+    color: var(--text-light);
+    margin-bottom: var(--spacing-md);
+    line-height: 1.7;
+}
+
+.apod-copyright {
+    font-size: 0.875rem;
+    color: var(--text-gray);
+}
+
+/* ==================== Mars Section ==================== */
+.mars-section {
+    background: linear-gradient(to bottom, var(--background), var(--card-bg));
+}
+
+.tabs {
+    width: 100%;
+}
+
+.tabs-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 400px;
+    margin: 0 auto var(--spacing-lg);
+    background: var(--muted-bg);
+    border-radius: var(--radius);
+    padding: 4px;
+}
+
+.tab-trigger {
+    padding: 0.75rem;
+    border-radius: calc(var(--radius) - 4px);
+    font-weight: 500;
+    transition: var(--transition);
+    color: var(--text-muted);
+}
+
+.tab-trigger.active {
+    background: var(--nasa-blue);
+    color: white;
+}
+
+.tab-content {
+    display: none;
+    opacity: 0;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.4s forwards;
+}
+
+.mars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+}
+
+.mars-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    /* Smooth transition for all hover effects */
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.3s ease,
+                box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mars-card:hover {
+    /* Lift card up on hover */
+    transform: translateY(-8px);
+    border-color: rgba(252, 61, 33, 0.5);
+    box-shadow: 0 10px 40px rgba(252, 61, 33, 0.2);
+}
+
+.mars-card-image {
+    aspect-ratio: 1;
+    overflow: hidden;
+}
+
+.mars-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Smooth scale transition for zoom effect */
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scale up image on hover for zoom effect */
+.mars-card:hover .mars-card-image img {
+    transform: scale(1.15);
+}
+
+.mars-card-content {
+    padding: var(--spacing-md);
+}
+
+.mars-camera {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.mars-camera svg {
+    color: var(--nasa-red);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.mars-camera p {
+    font-size: 0.875rem;
+    color: var(--text-light);
+}
+
+.mars-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-gray);
+}
+
+/* ==================== ISS Section ==================== */
+.iss-section {
+    background: var(--background);
+}
+
+.iss-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+}
+
+.iss-card {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+}
+
+.iss-position {
+    background: linear-gradient(135deg, rgba(11, 61, 145, 0.2), var(--card-bg));
+    border-color: rgba(11, 61, 145, 0.3);
+}
+
+.iss-facts {
+    background: linear-gradient(135deg, rgba(252, 61, 33, 0.2), var(--card-bg));
+    border-color: rgba(252, 61, 33, 0.3);
+}
+
+.iss-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+
+.iss-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iss-card-header h3 {
+    margin: 0;
+}
+
+.iss-card-header p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.iss-stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.iss-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm);
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
+}
+
+.iss-stat-label {
+    color: var(--text-muted);
+}
+
+.iss-stat-value {
+    font-size: 1.125rem;
+}
+
+.iss-facts-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.iss-fact-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.iss-fact p {
+    color: var(--foreground);
+}
+
+/* ==================== Footer ==================== */
+.footer {
+    background: var(--background);
+    border-top: 1px solid var(--border);
+    padding: var(--spacing-2xl) 0 var(--spacing-lg);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.footer-brand {
+    grid-column: 1;
+}
+
+.footer-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Footer NASA Logo styling */
+.footer-logo-wrapper .nasa-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%; /* Makes the logo circular */
+    object-fit: cover; /* Ensures proper image scaling */
+}
+
+/* NASA Worm Logo (Retro style) */
+.nasa-worm-wrapper {
+    margin: var(--spacing-md) 0;
+    padding: var(--spacing-sm);
+    background: rgba(252, 61, 33, 0.1);
+    border-radius: var(--radius);
+    display: inline-block;
 }
 
 .nasa-worm-logo {
-  height: 40px;
-  width: auto;
-  opacity: 0.9;
-  filter: brightness(0.95);
+    height: 40px;
+    width: auto;
+    display: block;
 }
 
-.footer-text {
-  font-size: 0.95rem;
-  line-height: 1.5;
-  opacity: 0.85;
-  margin: 0;
-  font-style: italic;
+.footer-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
 }
 
-@media (min-width: 600px) {
-  .footer-content {
-    flex-direction: row;
+.footer-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.footer-description {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: var(--spacing-md);
+}
+
+.social-links {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.social-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--nasa-blue);
+    display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 2rem;
-  }
-  
-  .nasa-worm-logo {
-    height: 45px;
-  }
+    transition: var(--transition);
 }
 
-/* Spectacular New Features */
-
-/* Keyboard Navigation */
-.keyboard-focused {
-  outline: 3px solid var(--nasa-accent) !important;
-  outline-offset: 2px;
-  box-shadow: 0 0 20px rgba(75, 180, 230, 0.4) !important;
-  transform: translateY(-4px) scale(1.02) !important;
+.social-link:hover {
+    background: var(--nasa-dark-blue);
 }
 
-/* Help Overlay */
-#keyboard-help {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+.footer-links h4 {
+    margin-bottom: var(--spacing-sm);
 }
 
-.help-content {
-  background: linear-gradient(180deg, #1a2040, #0f1527);
-  color: white;
-  padding: 2rem;
-  border-radius: 20px;
-  border: 2px solid var(--nasa-accent);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-  max-width: 500px;
-  text-align: center;
+.footer-links ul {
+    list-style: none;
 }
 
-.help-content h3 {
-  margin-top: 0;
-  color: var(--nasa-accent);
-  font-size: 1.5rem;
+.footer-links li {
+    margin-bottom: 0.5rem;
 }
 
-.shortcut-grid {
-  display: grid;
-  gap: 0.8rem;
-  margin: 1.5rem 0;
-  text-align: left;
+.footer-links a {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    transition: var(--transition);
 }
 
-/* Favorites System */
-.favorite-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: rgba(0, 0, 0, 0.7);
-  border: none;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  color: #ffd700;
-  z-index: 2;
+.footer-links a:hover {
+    color: var(--foreground);
 }
 
-.favorite-btn:hover {
-  background: rgba(0, 0, 0, 0.9);
-  transform: scale(1.1);
+.footer-separator {
+    height: 1px;
+    background: var(--border);
+    margin: var(--spacing-lg) 0;
 }
 
-.favorite-btn.favorited {
-  color: #ffd700;
-  text-shadow: 0 0 10px #ffd700;
+.footer-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 0.875rem;
+    color: var(--text-muted);
 }
 
-.favorites-button {
-  background: var(--nasa-accent) !important;
-  margin-left: 0.5rem;
+.footer-legal {
+    display: flex;
+    gap: var(--spacing-md);
 }
 
-.favorites-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+.footer-legal a {
+    transition: var(--transition);
 }
 
-.favorites-dialog {
-  background: linear-gradient(180deg, #1a2040, #0f1527);
-  color: white;
-  padding: 0;
-  border-radius: 20px;
-  border: 2px solid var(--nasa-accent);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-  max-width: 800px;
-  max-height: 80vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+.footer-legal a:hover {
+    color: var(--foreground);
 }
 
-.favorites-header {
-  padding: 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* ==================== Animations ==================== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.favorites-content {
-  padding: 1rem;
-  overflow-y: auto;
-  flex: 1;
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(10px);
+    }
 }
 
-.favorite-item {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 12px;
-  margin-bottom: 1rem;
-  transition: all 0.3s ease;
-}
-
-.favorite-item:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: var(--nasa-accent);
-}
-
-.favorite-thumb {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.favorite-info {
-  flex: 1;
-}
-
-.favorite-info h4 {
-  margin: 0 0 0.5rem;
-  color: var(--nasa-accent);
-}
-
-.favorite-date {
-  color: #ccc;
-  font-size: 0.9rem;
-  margin: 0 0 1rem;
-}
-
-.view-favorite, .remove-favorite {
-  margin-right: 0.5rem;
-  padding: 0.4rem 0.8rem;
-  font-size: 0.8rem;
-}
-
-.remove-favorite {
-  background: var(--nasa-red) !important;
-}
-
-/* Sharing Features */
-.share-container {
-  margin-top: 1rem;
-  padding: 1rem;
-  border-top: 1px solid rgba(255,255,255,0.1);
-}
-
-.share-buttons {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.share-btn {
-  padding: 0.6rem 1rem;
-  font-size: 0.85rem;
-  border-radius: 20px;
-  border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(255,255,255,0.1);
-  color: white;
-  transition: all 0.3s ease;
-}
-
-.share-btn:hover {
-  background: var(--nasa-accent);
-  border-color: var(--nasa-accent);
-  transform: translateY(-2px);
-}
-
-/* Notifications */
-.space-notification {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  background: linear-gradient(135deg, var(--nasa-blue), var(--nasa-accent));
-  color: white;
-  padding: 1rem 1.5rem;
-  border-radius: 12px;
-  border: 2px solid rgba(255,255,255,0.2);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  z-index: 2000;
-  animation: slideInNotification 0.4s ease, fadeOutNotification 0.4s ease 2.6s forwards;
-  font-weight: 600;
-}
-
-@keyframes slideInNotification {
-  from {
-    transform: translateX(100%);
+.animate-on-scroll {
     opacity: 0;
-  }
-  to {
-    transform: translateX(0);
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.animate-on-scroll.visible {
     opacity: 1;
-  }
+    transform: translateY(0);
 }
 
-@keyframes fadeOutNotification {
-  to {
-    transform: translateX(100%);
+/* ==================== Responsive Design ==================== */
+@media (min-width: 640px) {
+    .brand-text {
+        display: block;
+    }
+
+    .explore-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mars-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .mobile-menu-btn {
+        display: none;
+    }
+
+    .nav-links {
+        display: flex;
+    }
+
+    .nav-cta {
+        display: block;
+    }
+
+    .apod-card {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .apod-image img {
+        aspect-ratio: auto;
+    }
+
+    .iss-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+
+    .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 1024px) {
+    .mars-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* ==================== Space Fact (Did You Know?) ==================== */
+.space-fact {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: flex-start;
+    background: linear-gradient(135deg, rgba(11, 61, 145, 0.2), rgba(75, 159, 213, 0.1));
+    border: 1px solid rgba(11, 61, 145, 0.3);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    max-width: 42rem;
+    margin: 0 auto var(--spacing-lg);
     opacity: 0;
-  }
+    animation: fadeIn 1s ease-out 0.8s forwards;
 }
 
-/* Enhanced Controls */
-#sound-toggle, #help-toggle {
-  background: rgba(255,255,255,0.1) !important;
-  border: 1px solid rgba(255,255,255,0.3) !important;
-  width: 40px !important;
-  height: 40px !important;
-  padding: 0 !important;
-  margin-left: 0.5rem !important;
-  border-radius: 50% !important;
-  font-size: 1.2rem !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+.fact-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
 }
 
-#sound-toggle:hover, #help-toggle:hover {
-  background: var(--nasa-accent) !important;
-  border-color: var(--nasa-accent) !important;
-  transform: scale(1.1) !important;
+.fact-content {
+    flex: 1;
 }
 
-#sound-toggle.disabled {
-  opacity: 0.5;
+.fact-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--nasa-light-blue);
+    margin-bottom: 0.25rem;
 }
 
-#sound-toggle.disabled::before {
-  content: '🔇';
-  position: absolute;
+.fact-text {
+    font-size: 0.95rem;
+    color: var(--text-light);
+    line-height: 1.5;
+    margin: 0;
 }
 
-/* Particle Canvas - ensure proper layering */
-#particle-canvas {
-  pointer-events: none !important;
-  z-index: 1 !important;
+/* ==================== APOD Gallery Section ==================== */
+.apod-gallery-section {
+    background: linear-gradient(to bottom, var(--background), var(--card-bg));
+}
+
+.date-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-md);
+    background: var(--muted-bg);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+}
+
+.date-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--foreground);
+    font-weight: 500;
+}
+
+.date-input {
+    padding: 0.75rem 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--foreground);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: var(--transition);
+}
+
+.date-input:focus {
+    outline: none;
+    border-color: var(--nasa-blue);
+    box-shadow: 0 0 0 3px rgba(11, 61, 145, 0.1);
+}
+
+/* ==================== Loading & Error States ==================== */
+/* Loading message appears while data is being fetched */
+/* Automatically hidden when gallery is displayed */
+
+.loading-message {
+    text-align: center;
+    padding: var(--spacing-2xl);
+}
+
+/* Animated spinner provides visual feedback during loading */
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--border);
+    border-top-color: var(--nasa-blue);  /* NASA blue for the spinning part */
+    border-radius: 50%;
+    margin: 0 auto var(--spacing-md);
+    animation: spin 1s linear infinite;  /* Continuous rotation */
+}
+
+/* Rotation animation for the loading spinner */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Loading message text styling */
+.loading-message p {
+    color: var(--text-muted);
+    font-size: 1.125rem;
+}
+
+/* Error message appears if data fails to load */
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    justify-content: center;
+    padding: var(--spacing-md);
+    background: rgba(252, 61, 33, 0.1);  /* Light red background */
+    border: 1px solid rgba(252, 61, 33, 0.3);  /* NASA red border */
+    border-radius: var(--radius);
+    color: var(--nasa-red);  /* NASA red text */
+    margin-bottom: var(--spacing-md);
+}
+
+.error-message svg {
+    flex-shrink: 0;
+}
+
+/* APOD Grid */
+.apod-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+}
+
+.apod-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    /* Smooth transition for all transform and border changes */
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.3s ease,
+                box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.apod-item:hover {
+    /* Lift card up and slightly scale for depth effect */
+    transform: translateY(-8px) scale(1.02);
+    border-color: rgba(11, 61, 145, 0.5);
+    box-shadow: 0 10px 40px rgba(11, 61, 145, 0.3);
+}
+
+.apod-item-image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--muted-bg);
+    min-height: 250px; /* Ensure container has height */
+}
+
+.apod-item-image img,
+.apod-item-image iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block; /* Remove any inline spacing */
+    /* Smooth scale transition using cubic-bezier for natural motion */
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Scale up image on hover for zoom effect */
+.apod-item:hover .apod-item-image img {
+    transform: scale(1.15);
+}
+
+/* Also scale video iframes on hover */
+.apod-item:hover .apod-item-image iframe {
+    transform: scale(1.05);
+}
+
+.video-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: var(--nasa-red);
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    z-index: 10;
+}
+
+.apod-item-content {
+    padding: var(--spacing-md);
+}
+
+.apod-item-date {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.apod-item-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--foreground);
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.apod-item-excerpt {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ==================== Modal ==================== */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    position: relative;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    max-width: 1200px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    animation: slideUp 0.4s ease-out;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    border: 1px solid var(--border);
+}
+
+.modal-close:hover {
+    background: var(--nasa-red);
+    transform: rotate(90deg);
+}
+
+.modal-body {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-media {
+    position: relative;
+    width: 100%;
+    background: var(--background);
+}
+
+.modal-media img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.modal-media iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+}
+
+.modal-info {
+    padding: var(--spacing-lg);
+}
+
+.modal-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-sm);
+}
+
+.modal-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--spacing-md);
+}
+
+.modal-explanation {
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-md);
+    font-size: 1rem;
+}
+
+.modal-copyright {
+    font-size: 0.875rem;
+    color: var(--text-gray);
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--border);
+}
+
+/* Responsive APOD Grid */
+@media (min-width: 640px) {
+    .apod-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .apod-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }

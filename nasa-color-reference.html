@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Color Palette Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #0B3D91;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .color-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .color-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .color-swatch {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .color-info {
+            padding: 1.5rem;
+            background: white;
+        }
+        
+        .color-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .color-hex {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #0B3D91;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .color-rgb {
+            font-family: 'Courier New', monospace;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .color-usage {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .usage-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+        
+        .section-title {
+            color: #0B3D91;
+            font-size: 1.8rem;
+            margin: 3rem 0 1.5rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #FC3D21;
+        }
+        
+        .font-example {
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #0B3D91;
+        }
+        
+        .font-stack {
+            font-family: 'Courier New', monospace;
+            color: #0B3D91;
+            font-size: 0.95rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f0f4f8;
+            border-radius: 4px;
+        }
+        
+        .font-preview {
+            margin-top: 1rem;
+        }
+        
+        .font-weight {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 NASA Official Color Palette</h1>
+        <p class="subtitle">Brand Guidelines for NASA Space Explorer Project</p>
+        
+        <h2 class="section-title">Primary Colors</h2>
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: #0B3D91;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">NASA Blue</div>
+                    <div class="color-hex">#0B3D91</div>
+                    <div class="color-rgb">RGB(11, 61, 145)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Primary brand color. Use for buttons, navigation, headers, and logo elements.
+                        CSS Variable: <code>--nasa-blue</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="color-card">
+                <div class="color-swatch" style="background: #FC3D21;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">NASA Red</div>
+                    <div class="color-hex">#FC3D21</div>
+                    <div class="color-rgb">RGB(252, 61, 33)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        "Meatball" logo accent color. Use for call-to-action elements, badges, and highlights.
+                        CSS Variable: <code>--nasa-red</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Secondary Colors</h2>
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: #4B9FD5;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">NASA Light Blue</div>
+                    <div class="color-hex">#4B9FD5</div>
+                    <div class="color-rgb">RGB(75, 159, 213)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Secondary brand color. Use for gradients, accents, and icon backgrounds.
+                        CSS Variable: <code>--nasa-light-blue</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="color-card">
+                <div class="color-swatch" style="background: #093375;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">NASA Dark Blue</div>
+                    <div class="color-hex">#093375</div>
+                    <div class="color-rgb">RGB(9, 51, 117)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Darker shade of NASA blue. Use for hover states and creating depth.
+                        CSS Variable: <code>--nasa-dark-blue</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="color-card">
+                <div class="color-swatch" style="background: #FFD700;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">NASA Gold</div>
+                    <div class="color-hex">#FFD700</div>
+                    <div class="color-rgb">RGB(255, 215, 0)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Accent color. Use for highlights, special elements, and important markers.
+                        CSS Variable: <code>--nasa-gold</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Neutral Colors</h2>
+        <div class="color-grid">
+            <div class="color-card">
+                <div class="color-swatch" style="background: #000000;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">Deep Space Black</div>
+                    <div class="color-hex">#000000</div>
+                    <div class="color-rgb">RGB(0, 0, 0)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Main background color representing deep space. Creates dramatic contrast.
+                        CSS Variable: <code>--background</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="color-card">
+                <div class="color-swatch" style="background: #FFFFFF; color: #0B3D91; text-shadow: none;">NASA</div>
+                <div class="color-info">
+                    <div class="color-name">Pure White</div>
+                    <div class="color-hex">#FFFFFF</div>
+                    <div class="color-rgb">RGB(255, 255, 255)</div>
+                    <div class="color-usage">
+                        <div class="usage-title">Usage:</div>
+                        Text on dark backgrounds, clean elements. Provides maximum contrast.
+                        CSS Variable: <code>--foreground</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Typography</h2>
+        <div class="font-example">
+            <h3 style="color: #0B3D91; margin-bottom: 1rem;">NASA Official Font Stack</h3>
+            <div class="font-stack">
+                font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            </div>
+            
+            <div class="font-preview">
+                <div class="font-weight" style="font-weight: 400;">
+                    <strong>Regular (400):</strong> The quick brown fox jumps over the lazy dog
+                </div>
+                <div class="font-weight" style="font-weight: 500;">
+                    <strong>Medium (500):</strong> The quick brown fox jumps over the lazy dog
+                </div>
+                <div class="font-weight" style="font-weight: 700;">
+                    <strong>Bold (700):</strong> The quick brown fox jumps over the lazy dog
+                </div>
+                <div class="font-weight" style="font-weight: 900;">
+                    <strong>Black (900):</strong> The quick brown fox jumps over the lazy dog
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Usage Examples</h2>
+        <div style="background: #f9f9f9; padding: 2rem; border-radius: 8px; margin-top: 1rem;">
+            <h3 style="color: #0B3D91; margin-bottom: 1rem;">Color Combinations</h3>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <strong>Primary Button:</strong>
+                <div style="display: inline-block; background: #0B3D91; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; margin-left: 1rem;">
+                    NASA Blue Background + White Text
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <strong>Secondary Button:</strong>
+                <div style="display: inline-block; background: #FC3D21; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; margin-left: 1rem;">
+                    NASA Red Background + White Text
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <strong>Accent Badge:</strong>
+                <div style="display: inline-block; background: #4B9FD5; color: white; padding: 0.5rem 1rem; border-radius: 20px; margin-left: 1rem; font-size: 0.9rem;">
+                    Light Blue Badge
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <strong>Hover State:</strong>
+                <div style="display: inline-block; background: #093375; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; margin-left: 1rem;">
+                    NASA Dark Blue (Hover)
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 3rem; padding: 2rem; background: #0B3D91; color: white; border-radius: 8px; text-align: center;">
+            <h3 style="margin-bottom: 0.5rem;">NASA Space Explorer Project</h3>
+            <p>Following NASA's official brand guidelines for authentic design</p>
+        </div>
+    </div>
+</body>
+</html>

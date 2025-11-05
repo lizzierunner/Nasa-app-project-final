@@ -1,101 +1,506 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NASA Space Explorer</title>
-  <meta name="description" content="Explore NASA's Astronomy Picture of the Day over a 9-day window." />
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Space Explorer - Discover the Universe</title>
+    <meta name="description" content="Explore the wonders of space through NASA's eyes. From stunning astronomical imagery to Mars rover discoveries.">
+    
+    <!-- Fonts -->
+    <!-- NASA uses Helvetica Neue as primary typeface -->
+    <!-- Using system fonts that match NASA's design guidelines -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230B3D91'/%3E%3C/svg%3E">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="img/NASA-Logo-Large.jpg" alt="NASA Logo" class="logo" />
-      <div>
-        <h1>NASA Space Explorer</h1>
-        <div class="sub">Astronomy Picture of the Day • 9-Day Explorer</div>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="controls" role="group" aria-label="Date range controls">
-        <div>
-          <label for="start">Start date (9-day window)</label>
-          <input id="start" type="date" />
-        </div>
-        <div>
-          <label for="end">End date (auto-adjusted)</label>
-          <input id="end" type="date" />
-        </div>
-        <button id="go">Get Space Images</button>
-        <button id="sound-toggle" title="Toggle Sound Effects" aria-label="Toggle sound effects">🔊</button>
-        <button id="help-toggle" title="Keyboard Shortcuts (H)" aria-label="Show keyboard shortcuts">❓</button>
-      </div>
-
-      <div class="fact" id="factBox" aria-live="polite"></div>
-    </div>
-
-    <!-- Recommended Listening Section -->
-    <div class="music-recommendation" id="musicRecommendation">
-      <div class="music-content">
-        <div class="music-icon">🎵</div>
-        <div class="music-info">
-          <h3>Enhance Your Cosmic Journey</h3>
-          <p>Recommended listening while exploring the universe</p>
-        </div>
-        <a href="https://open.spotify.com/track/7qXddTDsEuxInJ8jzX1D9a" 
-           target="_blank" 
-           rel="noopener noreferrer" 
-           class="spotify-link" 
-           title="Open in Spotify">
-          <div class="spotify-track">
-            <div class="spotify-icon">🎧</div>
-            <div class="track-details">
-              <span class="track-title">Space-Themed Music</span>
-              <span class="platform">Listen on Spotify</span>
+    <!-- Navigation -->
+    <nav id="navbar" class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <!-- Official NASA Meatball Logo -->
+                <img src="img/NASA-Logo-Large.jpg" alt="NASA Logo" class="nasa-logo">
+                <span class="brand-text">NASA Space Explorer</span>
             </div>
-            <div class="external-icon">↗️</div>
-          </div>
-        </a>
-        <button class="music-close" id="musicClose" aria-label="Close music recommendation">✕</button>
-      </div>
+
+            <div class="nav-links">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#apod-gallery" class="nav-link">APOD Gallery</a>
+                <a href="#explore" class="nav-link">Explore</a>
+                <a href="#gallery" class="nav-link">Mars</a>
+                <a href="#iss" class="nav-link">ISS Tracker</a>
+            </div>
+
+            <button class="nav-cta">Explore Now</button>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                <span class="hamburger"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-content">
+            <a href="#home" class="mobile-link">Home</a>
+            <a href="#apod-gallery" class="mobile-link">APOD Gallery</a>
+            <a href="#explore" class="mobile-link">Explore</a>
+            <a href="#gallery" class="mobile-link">Mars</a>
+            <a href="#iss" class="mobile-link">ISS Tracker</a>
+            <button class="nav-cta mobile-cta">Explore Now</button>
+        </div>
     </div>
-  </header>
 
-  <main>
-    <div class="status">
-      <span class="loading" id="loading"><span class="spinner"></span> Loading space awesomeness…</span>
-      <span id="statusText"></span>
+    <main id="home">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-background">
+                <img src="https://images.unsplash.com/photo-1727363584291-433dcd86a0fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxuYXNhJTIwc3BhY2UlMjBlYXJ0aHxlbnwxfHx8fDE3NjIyODU4ODN8MA&ixlib=rb-4.1.0&q=80&w=1920" alt="Earth from space" class="hero-image">
+                <div class="hero-overlay"></div>
+            </div>
+            
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="hero-title-line">Explore the</span>
+                    <span class="hero-title-gradient">Universe</span>
+                </h1>
+                <p class="hero-description">
+                    Discover the wonders of space through NASA's eyes. From stunning astronomical imagery to Mars rover discoveries.
+                </p>
+                
+                <!-- Random Space Fact -->
+                <div class="space-fact" id="spaceFact">
+                    <div class="fact-icon">💡</div>
+                    <div class="fact-content">
+                        <div class="fact-label">Did You Know?</div>
+                        <p class="fact-text" id="factText">Loading amazing space fact...</p>
+                    </div>
+                </div>
+
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="scrollToSection('#apod-gallery')">View APOD Gallery</button>
+                    <button class="btn btn-outline" onclick="scrollToSection('#explore')">Explore Missions</button>
+                </div>
+                <div class="scroll-indicator" onclick="scrollToSection('#apod-gallery')">
+                    <svg class="scroll-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- APOD Gallery Section -->
+        <section id="apod-gallery" class="section apod-gallery-section">
+            <div class="container">
+                <div class="section-header animate-on-scroll">
+                    <div class="badge badge-blue">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        Featured Gallery
+                    </div>
+                    <h2>Astronomy Picture of the Day Gallery</h2>
+                    <p class="section-description">
+                        Explore 9 consecutive days of stunning astronomical imagery, each with detailed explanations from professional astronomers.
+                    </p>
+                </div>
+
+                <!-- Date Selector -->
+                <div class="date-selector animate-on-scroll">
+                    <label for="endDate" class="date-label">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Select End Date (last of 9 days):
+                    </label>
+                    <input type="date" id="endDate" class="date-input" />
+                    <button id="fetchBtn" class="btn btn-primary">Load Gallery</button>
+                </div>
+
+                <!-- Loading Message -->
+                <!-- Appears while data is being fetched, hidden after gallery loads -->
+                <div id="loadingMessage" class="loading-message" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading amazing space imagery from NASA...</p>
+                </div>
+
+                <!-- Error Message -->
+                <!-- Shows if data fails to load -->
+                <div id="errorMessage" class="error-message" style="display: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <p id="errorText"></p>
+                </div>
+
+                <!-- APOD Gallery Grid -->
+                <!-- Gallery items will be inserted here by JavaScript after loading completes -->
+                <div id="apodGallery" class="apod-grid">
+                    <!-- Gallery items will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Explore Grid Section -->
+        <section id="explore" class="section explore-section">
+            <div class="container">
+                <div class="section-header animate-on-scroll">
+                    <h2>Explore NASA Missions</h2>
+                    <p class="section-description">
+                        Discover the cutting-edge missions and programs that are expanding our understanding of the universe.
+                    </p>
+                </div>
+
+                <div class="explore-grid">
+                    <div class="explore-card animate-on-scroll">
+                        <div class="explore-card-image">
+                            <img src="https://images.unsplash.com/photo-1715147286628-eaae87cc8196?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800" alt="Deep Space" loading="lazy">
+                            <div class="explore-card-overlay"></div>
+                            <div class="explore-icon" style="background-color: #0B3D91;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M12 1v6m0 6v6"></path>
+                                    <path d="M17.2 6.8l-4.2 4.2m0 2l4.2 4.2"></path>
+                                    <path d="M6.8 6.8l4.2 4.2m2 0l-4.2 4.2"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="explore-card-content">
+                            <h3>Deep Space Exploration</h3>
+                            <p>Journey to the far reaches of our universe with the James Webb Space Telescope</p>
+                        </div>
+                    </div>
+
+                    <div class="explore-card animate-on-scroll">
+                        <div class="explore-card-image">
+                            <img src="https://images.unsplash.com/photo-1614314007212-0257d6e2f7d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800" alt="Artemis" loading="lazy">
+                            <div class="explore-card-overlay"></div>
+                            <div class="explore-icon" style="background-color: #FC3D21;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <path d="M12 2v20m0-20l-3 4m3-4l3 4"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="explore-card-content">
+                            <h3>Artemis Program</h3>
+                            <p>NASA's mission to return humans to the Moon and establish a sustainable presence</p>
+                        </div>
+                    </div>
+
+                    <div class="explore-card animate-on-scroll">
+                        <div class="explore-card-image">
+                            <img src="https://images.unsplash.com/photo-1727363584291-433dcd86a0fa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800" alt="Earth" loading="lazy">
+                            <div class="explore-card-overlay"></div>
+                            <div class="explore-icon" style="background-color: #4B9FD5;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M2 12h20"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="explore-card-content">
+                            <h3>Earth Observation</h3>
+                            <p>Monitor our planet's climate, weather, and environmental changes from space</p>
+                        </div>
+                    </div>
+
+                    <div class="explore-card animate-on-scroll">
+                        <div class="explore-card-image">
+                            <img src="https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=800" alt="Mars" loading="lazy">
+                            <div class="explore-card-overlay"></div>
+                            <div class="explore-icon" style="background-color: #FFD700;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="explore-card-content">
+                            <h3>Planetary Science</h3>
+                            <p>Explore the mysteries of our solar system and search for signs of life</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mars Rover Section -->
+        <section id="gallery" class="section mars-section">
+            <div class="container">
+                <div class="section-header animate-on-scroll">
+                    <div class="badge badge-red">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        Mars Exploration
+                    </div>
+                    <h2>Mars Rover Gallery</h2>
+                    <p class="section-description">
+                        Explore the Red Planet through the eyes of NASA's Mars rovers. View the latest images captured by Curiosity and Perseverance.
+                    </p>
+                </div>
+
+                <div class="tabs">
+                    <div class="tabs-list">
+                        <button class="tab-trigger active" data-tab="curiosity">Curiosity</button>
+                        <button class="tab-trigger" data-tab="perseverance">Perseverance</button>
+                    </div>
+
+                    <div class="tab-content active" id="curiosity">
+                        <div class="mars-grid">
+                            <!-- Photos will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="perseverance">
+                        <div class="mars-grid">
+                            <!-- Photos will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ISS Tracker Section -->
+        <section id="iss" class="section iss-section">
+            <div class="container">
+                <div class="section-header animate-on-scroll">
+                    <div class="badge badge-blue">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20m0-20l-3 4m3-4l3 4"></path>
+                        </svg>
+                        Live Tracking
+                    </div>
+                    <h2>International Space Station</h2>
+                    <p class="section-description">
+                        Track the International Space Station in real-time as it orbits Earth at 408 kilometers above the surface.
+                    </p>
+                </div>
+
+                <div class="iss-grid">
+                    <div class="iss-card iss-position animate-on-scroll">
+                        <div class="iss-card-header">
+                            <div class="iss-icon" style="background-color: #0B3D91;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3>Current Position</h3>
+                                <p>Real-time location</p>
+                            </div>
+                        </div>
+                        <div class="iss-stats">
+                            <div class="iss-stat">
+                                <span class="iss-stat-label">Latitude</span>
+                                <span class="iss-stat-value" id="issLat">28.50°</span>
+                            </div>
+                            <div class="iss-stat">
+                                <span class="iss-stat-label">Longitude</span>
+                                <span class="iss-stat-value" id="issLon">-80.60°</span>
+                            </div>
+                            <div class="iss-stat">
+                                <span class="iss-stat-label">Altitude</span>
+                                <span class="iss-stat-value">408 km</span>
+                            </div>
+                            <div class="iss-stat">
+                                <span class="iss-stat-label">Velocity</span>
+                                <span class="iss-stat-value">27,600 km/h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="iss-card iss-facts animate-on-scroll">
+                        <div class="iss-card-header">
+                            <div class="iss-icon" style="background-color: #FC3D21;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M2 12h20"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3>Mission Facts</h3>
+                                <p>About the ISS</p>
+                            </div>
+                        </div>
+                        <div class="iss-facts-list">
+                            <div class="iss-fact">
+                                <div class="iss-fact-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC3D21" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                    Orbital Period
+                                </div>
+                                <p>90 minutes (16 orbits per day)</p>
+                            </div>
+                            <div class="iss-fact">
+                                <div class="iss-fact-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC3D21" stroke-width="2">
+                                        <path d="M12 2v20m0-20l-3 4m3-4l3 4"></path>
+                                    </svg>
+                                    Average Speed
+                                </div>
+                                <p>27,600 km/h (17,150 mph)</p>
+                            </div>
+                            <div class="iss-fact">
+                                <div class="iss-fact-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC3D21" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M2 12h20"></path>
+                                    </svg>
+                                    Crew Members
+                                </div>
+                                <p>Typically 7 astronauts</p>
+                            </div>
+                            <div class="iss-fact">
+                                <div class="iss-fact-label">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC3D21" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                    Operational Since
+                                </div>
+                                <p>November 2, 2000</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- APOD Modal -->
+    <!-- Opens when user clicks a gallery item -->
+    <!-- Displays: Full-size image, Title, Date, and Complete Explanation -->
+    <div id="apodModal" class="modal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose" aria-label="Close modal">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="modal-body">
+                <div class="modal-media" id="modalMedia">
+                    <!-- Full-size image or video will be inserted here by JavaScript -->
+                </div>
+                <div class="modal-info">
+                    <div class="modal-date" id="modalDate"><!-- Date goes here --></div>
+                    <h2 class="modal-title" id="modalTitle"><!-- Title goes here --></h2>
+                    <p class="modal-explanation" id="modalExplanation"><!-- Complete explanation goes here --></p>
+                    <div class="modal-copyright" id="modalCopyright"><!-- Copyright info (if available) --></div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <section class="gallery" id="gallery" aria-live="polite"></section>
-  </main>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo-wrapper">
+                        <!-- Official NASA Meatball Logo -->
+                        <img src="img/NASA-Logo-Large.jpg" alt="NASA Meatball Logo" class="nasa-logo">
+                        <div>
+                            <div class="footer-title">NASA</div>
+                            <p class="footer-subtitle">National Aeronautics and Space Administration</p>
+                        </div>
+                    </div>
+                    <!-- NASA Worm Logo -->
+                    <div class="nasa-worm-wrapper">
+                        <img src="img/nasa-worm-logo.png" alt="NASA Worm Logo" class="nasa-worm-logo">
+                    </div>
+                    <p class="footer-description">
+                        Exploring the universe and discovering new worlds to inspire humanity and advance scientific knowledge.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-link" aria-label="YouTube">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+                                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
 
-  <!-- Modal -->
-  <div class="modal" id="modal" aria-hidden="true" aria-modal="true" role="dialog">
-    <div class="modal-dialog" role="document">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modalTitle">Title</h2>
-        <button class="close" id="modalClose" aria-label="Close (Esc)">Close <span class="kbd">Esc</span></button>
-      </div>
-      <div class="modal-media" id="modalMedia"></div>
-      <div class="modal-body">
-        <p class="date" id="modalDate"></p>
-        <p id="modalExplanation"></p>
-      </div>
-    </div>
-  </div>
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="#">Missions</a></li>
+                        <li><a href="#">Galleries</a></li>
+                        <li><a href="#">Live TV</a></li>
+                        <li><a href="#">Blogs</a></li>
+                    </ul>
+                </div>
 
-  <!-- Footer with NASA Worm Logo -->
-  <footer class="nasa-footer">
-    <div class="footer-content">
-      <img src="img/nasa-worm-logo.png" alt="NASA Worm Logo" class="nasa-worm-logo" />
-      <p class="footer-text">
-        Bringing the universe closer to you through NASA's Astronomy Picture of the Day
-      </p>
-    </div>
-  </footer>
+                <div class="footer-links">
+                    <h4>About</h4>
+                    <ul>
+                        <li><a href="#">About NASA</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">News</a></li>
+                    </ul>
+                </div>
 
-  <script src="js/script.js"></script>
+                <div class="footer-links">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://api.nasa.gov/" target="_blank">API Portal</a></li>
+                        <li><a href="#">Image Library</a></li>
+                        <li><a href="#">STEM Engagement</a></li>
+                        <li><a href="#">Downloads</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-separator"></div>
+
+            <div class="footer-bottom">
+                <p>© <span id="currentYear"></span> NASA - National Aeronautics and Space Administration</p>
+                <div class="footer-legal">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Use</a>
+                    <a href="#">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/script.js"></script>
 </body>
 </html>

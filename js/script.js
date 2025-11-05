@@ -1,1247 +1,728 @@
-// ====== CONFIG ======
-// Using the class-provided JSON feed as specified in project requirements
-const APOD_DATA_URL = "https://cdn.jsdelivr.net/gh/GCA-Classroom/apod/data.json";
+// NASA Space Explorer - Vanilla JavaScript
+// Complete functionality with APOD Gallery
 
-// ====== AUDIO SYSTEM ======
-class SpaceAudio {
-  constructor() {
-    this.enabled = false;
-    this.audioContext = null;
-    this.sounds = {};
-    this.initAudio();
-  }
+// ==================== Configuration ==================== //
+// NASA API Configuration (currently unstable)
+const NASA_API_KEY = 'DEMO_KEY'; // Replace with your own API key from https://api.nasa.gov/
+const APOD_API_URL = 'https://api.nasa.gov/planetary/apod';
 
-  async initAudio() {
-    try {
-      // Create Web Audio context
-      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      
-      // Generate space-themed sound effects using Web Audio API
-      this.sounds = {
-        hover: this.createSpaceBeep(220, 0.1),
-        click: this.createSpaceBeep(440, 0.2),
-        woosh: this.createWooshSound(),
-        success: this.createSuccessChime(),
-        modal: this.createModalOpen()
-      };
-    } catch (error) {
-      console.log('Audio not available:', error);
-    }
-  }
+// Class-provided JSON feed that mirrors APOD data structure
+// This is more reliable than the NASA API and includes proper CORS headers
+const APOD_DATA_URL = 'data/apod-data.json'; // Local file - always works!
+const APOD_CDN_URL = 'https://cdn.jsdelivr.net/gh/GCA-Classroom/apod/data.json'; // Class CDN feed
 
-  createSpaceBeep(frequency, duration) {
-    return () => {
-      if (!this.enabled || !this.audioContext) return;
-      
-      const oscillator = this.audioContext.createOscillator();
-      const gainNode = this.audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(this.audioContext.destination);
-      
-      oscillator.frequency.value = frequency;
-      oscillator.type = 'sine';
-      
-      gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(0.1, this.audioContext.currentTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + duration);
-      
-      oscillator.start(this.audioContext.currentTime);
-      oscillator.stop(this.audioContext.currentTime + duration);
-    };
-  }
-
-  createWooshSound() {
-    return () => {
-      if (!this.enabled || !this.audioContext) return;
-      
-      const oscillator = this.audioContext.createOscillator();
-      const gainNode = this.audioContext.createGain();
-      const filter = this.audioContext.createBiquadFilter();
-      
-      oscillator.connect(filter);
-      filter.connect(gainNode);
-      gainNode.connect(this.audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(200, this.audioContext.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(50, this.audioContext.currentTime + 0.3);
-      oscillator.type = 'sawtooth';
-      
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2000, this.audioContext.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(100, this.audioContext.currentTime + 0.3);
-      
-      gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(0.05, this.audioContext.currentTime + 0.01);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.3);
-      
-      oscillator.start(this.audioContext.currentTime);
-      oscillator.stop(this.audioContext.currentTime + 0.3);
-    };
-  }
-
-  createSuccessChime() {
-    return () => {
-      if (!this.enabled || !this.audioContext) return;
-      
-      [523.25, 659.25, 783.99].forEach((freq, i) => {
-        const oscillator = this.audioContext.createOscillator();
-        const gainNode = this.audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(this.audioContext.destination);
-        
-        oscillator.frequency.value = freq;
-        oscillator.type = 'sine';
-        
-        const startTime = this.audioContext.currentTime + (i * 0.1);
-        gainNode.gain.setValueAtTime(0, startTime);
-        gainNode.gain.linearRampToValueAtTime(0.08, startTime + 0.01);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 0.3);
-        
-        oscillator.start(startTime);
-        oscillator.stop(startTime + 0.3);
-      });
-    };
-  }
-
-  createModalOpen() {
-    return () => {
-      if (!this.enabled || !this.audioContext) return;
-      
-      const oscillator = this.audioContext.createOscillator();
-      const gainNode = this.audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(this.audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(150, this.audioContext.currentTime);
-      oscillator.frequency.linearRampToValueAtTime(300, this.audioContext.currentTime + 0.2);
-      oscillator.type = 'triangle';
-      
-      gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-      gainNode.gain.linearRampToValueAtTime(0.06, this.audioContext.currentTime + 0.05);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.4);
-      
-      oscillator.start(this.audioContext.currentTime);
-      oscillator.stop(this.audioContext.currentTime + 0.4);
-    };
-  }
-
-  play(soundName) {
-    if (this.sounds[soundName]) {
-      this.sounds[soundName]();
-    }
-  }
-
-  toggle() {
-    this.enabled = !this.enabled;
-    return this.enabled;
-  }
-}
-
-const spaceAudio = new SpaceAudio();
-
-// ====== PARTICLE SYSTEM ======
-class ParticleSystem {
-  constructor() {
-    this.canvas = document.createElement('canvas');
-    this.ctx = this.canvas.getContext('2d');
-    this.particles = [];
-    this.mouse = { x: 0, y: 0 };
-    this.setupCanvas();
-    this.bindEvents();
-    this.animate();
-  }
-
-  setupCanvas() {
-    this.canvas.id = 'particle-canvas';
-    this.canvas.style.position = 'fixed';
-    this.canvas.style.top = '0';
-    this.canvas.style.left = '0';
-    this.canvas.style.pointerEvents = 'none';
-    this.canvas.style.zIndex = '1';
-    this.canvas.style.opacity = '0.7';
-    document.body.appendChild(this.canvas);
-    this.resize();
-  }
-
-  resize() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-  }
-
-  bindEvents() {
-    window.addEventListener('resize', () => this.resize());
-    
-    document.addEventListener('mousemove', (e) => {
-      this.mouse.x = e.clientX;
-      this.mouse.y = e.clientY;
-      
-      // Create particles on mouse move
-      if (Math.random() < 0.3) {
-        this.createParticle(e.clientX, e.clientY);
-      }
-    });
-
-    // Create burst on click
-    document.addEventListener('click', (e) => {
-      for (let i = 0; i < 8; i++) {
-        this.createParticle(e.clientX, e.clientY, true);
-      }
-    });
-  }
-
-  createParticle(x, y, burst = false) {
-    const particle = {
-      x: x,
-      y: y,
-      vx: (Math.random() - 0.5) * (burst ? 8 : 2),
-      vy: (Math.random() - 0.5) * (burst ? 8 : 2),
-      life: 1,
-      decay: Math.random() * 0.02 + 0.01,
-      size: Math.random() * 3 + 1,
-      color: burst ? 
-        `hsl(${Math.random() * 60 + 200}, 70%, 60%)` : // Blue spectrum for burst
-        `hsl(${Math.random() * 360}, 50%, 70%)` // Random colors for trail
-    };
-    
-    this.particles.push(particle);
-  }
-
-  updateParticles() {
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const particle = this.particles[i];
-      
-      particle.x += particle.vx;
-      particle.y += particle.vy;
-      particle.life -= particle.decay;
-      particle.vx *= 0.98;
-      particle.vy *= 0.98;
-      
-      if (particle.life <= 0) {
-        this.particles.splice(i, 1);
-      }
-    }
-  }
-
-  draw() {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    
-    this.particles.forEach(particle => {
-      this.ctx.save();
-      this.ctx.globalAlpha = particle.life;
-      this.ctx.fillStyle = particle.color;
-      this.ctx.beginPath();
-      this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.restore();
-    });
-  }
-
-  animate() {
-    this.updateParticles();
-    this.draw();
-    requestAnimationFrame(() => this.animate());
-  }
-}
-
-const particleSystem = new ParticleSystem();
-
-// ====== KEYBOARD NAVIGATION ======
-class KeyboardNav {
-  constructor() {
-    this.currentCard = 0;
-    this.cards = [];
-    this.shortcuts = {};
-    this.setupShortcuts();
-    this.bindEvents();
-    this.showHelp = false;
-  }
-
-  setupShortcuts() {
-    this.shortcuts = {
-      'ArrowRight': () => this.navigateCards(1),
-      'ArrowLeft': () => this.navigateCards(-1),
-      'ArrowDown': () => this.navigateCards(3),
-      'ArrowUp': () => this.navigateCards(-3),
-      'Enter': () => this.openCurrentCard(),
-      ' ': () => this.getRandomFact(),
-      'f': () => this.toggleFullscreen(),
-      's': () => this.toggleSound(),
-      'h': () => this.toggleHelpOverlay(),
-      '?': () => this.toggleHelpOverlay(),
-      'r': () => this.reloadGallery()
-    };
-  }
-
-  bindEvents() {
-    document.addEventListener('keydown', (e) => {
-      // Don't interfere with form inputs
-      if (e.target.tagName === 'INPUT') return;
-      
-      const action = this.shortcuts[e.key];
-      if (action) {
-        e.preventDefault();
-        action();
-        spaceAudio.play('click');
-      }
-    });
-  }
-
-  updateCards() {
-    this.cards = Array.from(document.querySelectorAll('.card'));
-    this.currentCard = 0;
-    this.highlightCurrentCard();
-  }
-
-  navigateCards(direction) {
-    if (this.cards.length === 0) return;
-    
-    this.cards[this.currentCard]?.classList.remove('keyboard-focused');
-    this.currentCard = Math.max(0, Math.min(this.cards.length - 1, this.currentCard + direction));
-    this.highlightCurrentCard();
-  }
-
-  highlightCurrentCard() {
-    if (this.cards[this.currentCard]) {
-      this.cards[this.currentCard].classList.add('keyboard-focused');
-      this.cards[this.currentCard].scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
-      });
-    }
-  }
-
-  openCurrentCard() {
-    if (this.cards[this.currentCard]) {
-      this.cards[this.currentCard].click();
-    }
-  }
-
-  getRandomFact() {
-    currentFact = setRandomFact(currentFact);
-  }
-
-  toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-    } else {
-      document.exitFullscreen();
-    }
-  }
-
-  toggleSound() {
-    const enabled = spaceAudio.toggle();
-    this.showNotification(`Sound ${enabled ? 'enabled' : 'disabled'}`);
-  }
-
-  reloadGallery() {
-    runQuery();
-  }
-
-  toggleHelpOverlay() {
-    this.showHelp = !this.showHelp;
-    
-    let helpOverlay = document.getElementById('keyboard-help');
-    if (this.showHelp && !helpOverlay) {
-      this.createHelpOverlay();
-    } else if (helpOverlay) {
-      helpOverlay.remove();
-      this.showHelp = false;
-    }
-  }
-
-  createHelpOverlay() {
-    const overlay = document.createElement('div');
-    overlay.id = 'keyboard-help';
-    overlay.innerHTML = `
-      <div class="help-content">
-        <h3>🚀 Keyboard Shortcuts</h3>
-        <div class="shortcut-grid">
-          <div><kbd>← → ↑ ↓</kbd> Navigate gallery</div>
-          <div><kbd>Enter</kbd> Open image</div>
-          <div><kbd>Space</kbd> Random fact</div>
-          <div><kbd>S</kbd> Toggle sound</div>
-          <div><kbd>F</kbd> Fullscreen</div>
-          <div><kbd>R</kbd> Reload gallery</div>
-          <div><kbd>H</kbd> or <kbd>?</kbd> Toggle help</div>
-        </div>
-        <p>Press <kbd>Esc</kbd> or <kbd>H</kbd> to close</p>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-  }
-
-  showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'space-notification';
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    setTimeout(() => notification.remove(), 2000);
-  }
-}
-
-const keyboardNav = new KeyboardNav();
-
-// ====== FAVORITES SYSTEM ======
-class FavoritesManager {
-  constructor() {
-    this.favorites = this.loadFavorites();
-    this.createFavoritesUI();
-  }
-
-  loadFavorites() {
-    try {
-      return JSON.parse(localStorage.getItem('nasa-favorites') || '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  saveFavorites() {
-    localStorage.setItem('nasa-favorites', JSON.stringify(this.favorites));
-  }
-
-  createFavoritesUI() {
-    // Add favorites button to toolbar
-    const toolbar = document.querySelector('.toolbar');
-    const favButton = document.createElement('button');
-    favButton.id = 'favorites-btn';
-    favButton.innerHTML = `⭐ Favorites <span class="fav-count">(${this.favorites.length})</span>`;
-    favButton.className = 'favorites-button';
-    toolbar.querySelector('.controls').appendChild(favButton);
-
-    favButton.addEventListener('click', () => this.showFavoritesModal());
-  }
-
-  toggleFavorite(item) {
-    const index = this.favorites.findIndex(fav => fav.date === item.date);
-    
-    if (index === -1) {
-      this.favorites.push(item);
-      spaceAudio.play('success');
-      this.showNotification('Added to favorites! ⭐');
-    } else {
-      this.favorites.splice(index, 1);
-      spaceAudio.play('click');
-      this.showNotification('Removed from favorites');
-    }
-    
-    this.saveFavorites();
-    this.updateFavoritesCount();
-    this.updateFavoriteButtons();
-  }
-
-  isFavorite(item) {
-    return this.favorites.some(fav => fav.date === item.date);
-  }
-
-  updateFavoritesCount() {
-    const countElement = document.querySelector('.fav-count');
-    if (countElement) {
-      countElement.textContent = `(${this.favorites.length})`;
-    }
-  }
-
-  updateFavoriteButtons() {
-    document.querySelectorAll('.favorite-btn').forEach(btn => {
-      const date = btn.dataset.date;
-      const isFav = this.favorites.some(fav => fav.date === date);
-      btn.innerHTML = isFav ? '⭐' : '☆';
-      btn.classList.toggle('favorited', isFav);
-    });
-  }
-
-  showFavoritesModal() {
-    const modal = document.createElement('div');
-    modal.className = 'favorites-modal';
-    modal.innerHTML = `
-      <div class="favorites-dialog">
-        <div class="favorites-header">
-          <h2>⭐ Your Favorite Space Images</h2>
-          <button class="close-favorites">✕</button>
-        </div>
-        <div class="favorites-content">
-          ${this.favorites.length === 0 ? 
-            '<p class="no-favorites">No favorites yet! Click the ⭐ on any image to add it.</p>' :
-            this.favorites.map(item => `
-              <div class="favorite-item" data-date="${item.date}">
-                <img src="${item.url}" alt="${item.title}" class="favorite-thumb">
-                <div class="favorite-info">
-                  <h4>${item.title}</h4>
-                  <p class="favorite-date">${new Date(item.date).toLocaleDateString()}</p>
-                  <button class="view-favorite" data-item='${JSON.stringify(item)}'>View</button>
-                  <button class="remove-favorite" data-date="${item.date}">Remove</button>
-                </div>
-              </div>
-            `).join('')
-          }
-        </div>
-      </div>
-    `;
-    
-    document.body.appendChild(modal);
-    
-    // Event listeners
-    modal.querySelector('.close-favorites').addEventListener('click', () => modal.remove());
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.remove();
-    });
-    
-    modal.querySelectorAll('.view-favorite').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const item = JSON.parse(e.target.dataset.item);
-        modal.remove();
-        openModal(item);
-      });
-    });
-    
-    modal.querySelectorAll('.remove-favorite').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const date = e.target.dataset.date;
-        const item = this.favorites.find(fav => fav.date === date);
-        if (item) this.toggleFavorite(item);
-        modal.remove();
-        this.showFavoritesModal(); // Refresh modal
-      });
-    });
-  }
-
-  showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'space-notification';
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    setTimeout(() => notification.remove(), 2000);
-  }
-}
-
-const favoritesManager = new FavoritesManager();
-
-// ====== UTILITIES ======
-const $ = sel => document.querySelector(sel);
-
-const fmt = (d) => {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const addDays = (d, n) => { 
-  const x = new Date(d); 
-  x.setDate(x.getDate() + n); 
-  return x; 
-};
-
-const diffDays = (a, b) => Math.round((b - a) / 86400000);
-
-const clampDate = (d) => {
-  // For the class JSON feed, use a reasonable date range
-  const min = new Date("2020-01-01");
-  const max = new Date(); // Current date
-  max.setHours(0,0,0,0);
-  if(d < min) return min;
-  if(d > max) return max;
-  return d;
-};
-
-// ====== RANDOM FACTS ======
-const FACTS = [
-  "Neutron stars can spin hundreds of times per second after a supernova.",
-  "Jupiter's Great Red Spot is a storm larger than Earth that's raged for centuries.",
-  "On Mars, sunsets appear blue due to fine dust scattering sunlight.",
-  "Some galaxies have supermassive black holes billions of times the Sun's mass.",
-  "The Sun makes up 99.86% of the solar system's mass.",
-  "Saturn's rings are mostly water ice—from pebble to boulder size.",
-  "There are more stars in the universe than grains of sand on Earth's beaches.",
-  "In space, astronauts grow ~2 inches taller—spines decompress in microgravity.",
-  "The ISS orbits Earth about every 90 minutes—~16 sunrises/sunsets daily."
+// ==================== Space Facts ==================== //
+const spaceFacts = [
+    "One day on Venus is longer than one year on Venus! It takes 243 Earth days to rotate once, but only 225 Earth days to orbit the Sun.",
+    "There are more stars in the universe than grains of sand on all the beaches on Earth.",
+    "The International Space Station travels at 17,500 miles per hour, completing one orbit of Earth every 90 minutes.",
+    "Jupiter's Great Red Spot is a storm that has been raging for at least 400 years and is large enough to fit three Earths inside it.",
+    "Neutron stars are so dense that a teaspoon of their material would weigh about 6 billion tons on Earth.",
+    "The footprints left by astronauts on the Moon will remain there for millions of years because there's no wind to blow them away.",
+    "Space is completely silent because there is no atmosphere for sound waves to travel through.",
+    "The Sun is so massive that it accounts for 99.86% of the total mass of our entire solar system.",
+    "It would take over 9 years to walk to the Moon at a steady pace of 3 mph.",
+    "The Milky Way galaxy is on a collision course with the Andromeda galaxy, but they won't collide for another 4.5 billion years."
 ];
 
-function setRandomFact(previousFact){
-  let fact;
-  do {
-    fact = FACTS[Math.floor(Math.random()*FACTS.length)];
-  } while (fact === previousFact && FACTS.length > 1); // Avoid same fact twice in a row if possible
-  
-  const factBox = $("#factBox");
-  factBox.innerHTML = `<b>Did You Know?</b> ${fact}`;
-  
-  // Add hover hint if not mobile
-  if (window.matchMedia("(hover: hover)").matches) {
-    factBox.title = "Click for another fact!";
-  }
-  
-  return fact;
-}
-
-// Rotate facts periodically and handle click for new fact
-let currentFact = null;
-let factRotationInterval = null;
-
-function setupFactBox(){
-  const factBox = $("#factBox");
-  
-  // Initial fact
-  currentFact = setRandomFact();
-  
-  // Click for new fact
-  factBox.addEventListener("click", () => {
-    currentFact = setRandomFact(currentFact);
-  });
-  
-  // Auto-rotate facts every 45 seconds
-  factRotationInterval = setInterval(() => {
-    currentFact = setRandomFact(currentFact);
-  }, 45000);
-  
-  // Clean up interval if page is hidden
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && factRotationInterval) {
-      clearInterval(factRotationInterval);
-      factRotationInterval = null;
-    } else if (!document.hidden && !factRotationInterval) {
-      factRotationInterval = setInterval(() => {
-        currentFact = setRandomFact(currentFact);
-      }, 45000);
+// ==================== Random Space Fact ==================== //
+function displayRandomFact() {
+    const factText = document.getElementById('factText');
+    if (factText) {
+        const randomFact = spaceFacts[Math.floor(Math.random() * spaceFacts.length)];
+        factText.textContent = randomFact;
     }
-  });
 }
 
-// ====== DOM HOOKS ======
-const startInp = $("#start");
-const endInp   = $("#end");
-const goBtn    = $("#go");
-const gallery  = $("#gallery");
-const loading  = $("#loading");
-const statusTx = $("#statusText");
+// ==================== Navigation ==================== //
+const navbar = document.getElementById('navbar');
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileLinks = document.querySelectorAll('.mobile-link');
+const allNavLinks = document.querySelectorAll('.nav-link, .mobile-link');
 
-// Modal
-const modal        = $("#modal");
-const modalTitle   = $("#modalTitle");
-const modalMedia   = $("#modalMedia");
-const modalDate    = $("#modalDate");
-const modalExpl    = $("#modalExplanation");
-const modalClose   = $("#modalClose");
-
-// Initialize date inputs for the class JSON feed data
-function initDates(){
-  // Set dates for a recent period that should have data in the JSON feed
-  const endDate = new Date(2025, 9, 1); // October 1, 2025
-  const startDate = new Date(2025, 8, 24); // September 24, 2025 (about a week before)
-  
-  // Set the input values
-  startInp.value = fmt(startDate);
-  endInp.value = fmt(endDate);
-  
-  console.log('Date inputs initialized for JSON feed data:', {
-    start: startInp.value,
-    end: endInp.value
-  });
-}
-
-function openModal(item){
-  console.log('Debug - Opening modal for:', item);
-  spaceAudio.play('modal');
-  
-  const formattedDate = new Date(item.date).toLocaleDateString(undefined, {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-
-  modalTitle.textContent = item.title || "Astronomy Picture of the Day";
-  modalDate.textContent = formattedDate;
-  modalExpl.textContent = item.explanation || "No explanation available.";
-
-  modalMedia.innerHTML = "";
-
-  // Add sharing buttons
-  const shareContainer = document.createElement('div');
-  shareContainer.className = 'share-container';
-  shareContainer.innerHTML = `
-    <div class="share-buttons">
-      <button class="share-btn twitter" data-platform="twitter">
-        🐦 Tweet
-      </button>
-      <button class="share-btn facebook" data-platform="facebook">
-        📘 Share
-      </button>
-      <button class="share-btn copy" data-platform="copy">
-        📋 Copy Link
-      </button>
-      <button class="share-btn download" data-platform="download">
-        💾 Download
-      </button>
-    </div>
-  `;
-
-  if(item.media_type === "image"){
-    const src = item.hdurl || item.url;
-    console.log('Debug - Loading full-size image:', src);
-
-    const img = new Image();
-    img.alt = item.title || "APOD image";
-    img.src = src;
-    img.loading = "eager";
-    img.style.maxWidth = "100%";
-    img.style.height = "auto";
-    modalMedia.appendChild(img);
-  } else if(item.media_type === "video"){
-    const url = item.url;
-    let iframeSrc = "";
-    let provider = "";
-    
-    // Detect video provider and format
-    if(/youtube\.com|youtu\.be/.test(url)){
-      const idMatch = url.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
-      const vid = idMatch ? idMatch[1] : "";
-      iframeSrc = `https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1`;
-      provider = "YouTube";
-    }else if(/vimeo\.com/.test(url)){
-      const idMatch = url.match(/vimeo\.com\/(\d+)/);
-      const vid = idMatch ? idMatch[1] : "";
-      iframeSrc = `https://player.vimeo.com/video/${vid}?title=0&byline=0&portrait=0`;
-      provider = "Vimeo";
-    }else if(/dailymotion\.com/.test(url)){
-      const idMatch = url.match(/dailymotion\.com(?:\/video)?\/([a-zA-Z0-9]+)/);
-      const vid = idMatch ? idMatch[1] : "";
-      iframeSrc = `https://www.dailymotion.com/embed/video/${vid}`;
-      provider = "Dailymotion";
-    }
-    
-    if(iframeSrc){
-      const container = document.createElement("div");
-      container.className = "video-container";
-      container.style.position = "relative";
-      container.style.width = "100%";
-      container.style.paddingTop = "56.25%"; // 16:9 aspect ratio
-      
-      const ifr = document.createElement("iframe");
-      ifr.style.position = "absolute";
-      ifr.style.top = "0";
-      ifr.style.left = "0";
-      ifr.style.width = "100%";
-      ifr.style.height = "100%";
-      ifr.src = iframeSrc;
-      ifr.title = `${item.title || "APOD video"} (${provider})`;
-      ifr.frameBorder = "0";
-      ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      ifr.allowFullscreen = true;
-      
-      container.appendChild(ifr);
-      modalMedia.appendChild(container);
-    }else{
-      const container = document.createElement("div");
-      container.className = "video-fallback";
-      container.style.padding = "2rem";
-      container.style.textAlign = "center";
-      container.style.background = "#0d1429";
-      
-      const icon = document.createElement("div");
-      icon.innerHTML = "🎥";
-      icon.style.fontSize = "2.5rem";
-      icon.style.marginBottom = "1rem";
-      
-      const p = document.createElement("p");
-      p.style.margin = "0 0 1rem";
-      p.textContent = "This entry contains a video that cannot be embedded directly.";
-      
-      const btn = document.createElement("a");
-      btn.href = url;
-      btn.target = "_blank";
-      btn.rel = "noopener noreferrer";
-      btn.className = "video-link";
-      btn.innerHTML = `Watch Video <span class="kbd">↗</span>`;
-      btn.style.display = "inline-block";
-      btn.style.padding = "0.8rem 1.2rem";
-      btn.style.background = "var(--nasa-red)";
-      btn.style.color = "white";
-      btn.style.textDecoration = "none";
-      btn.style.borderRadius = "4px";
-      btn.style.fontWeight = "600";
-      
-      container.appendChild(icon);
-      container.appendChild(p);
-      container.appendChild(btn);
-      modalMedia.appendChild(container);
-    }
-  }
-
-  // Add sharing functionality after media
-  modalMedia.appendChild(shareContainer);
-  setupSharingButtons(item);
-
-  modal.setAttribute("aria-hidden","false");
-  document.body.style.overflow = "hidden";
-  modalClose.focus();
-}
-
-function setupSharingButtons(item) {
-  const shareButtons = document.querySelectorAll('.share-btn');
-  
-  shareButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const platform = btn.dataset.platform;
-      shareContent(item, platform);
-      spaceAudio.play('click');
-    });
-  });
-}
-
-function shareContent(item, platform) {
-  const url = window.location.href;
-  const text = `Check out this amazing space image: "${item.title}" from NASA's Astronomy Picture of the Day!`;
-  const imageUrl = item.hdurl || item.url;
-  
-  switch(platform) {
-    case 'twitter':
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
-      break;
-    case 'facebook':
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
-      break;
-    case 'copy':
-      navigator.clipboard.writeText(`${text}\n${url}`).then(() => {
-        showNotification('Link copied to clipboard! 📋');
-      });
-      break;
-    case 'download':
-      if (item.media_type === 'image') {
-        downloadImage(imageUrl, `NASA_APOD_${item.date}.jpg`);
-      } else {
-        showNotification('Video download not available, but you can visit the source!');
-      }
-      break;
-  }
-}
-
-function downloadImage(url, filename) {
-  fetch(url)
-    .then(response => response.blob())
-    .then(blob => {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
-      showNotification('Image downloaded! 💾');
-    })
-    .catch(() => {
-      showNotification('Download failed - you can save the image manually!');
-    });
-}
-
-function showNotification(message) {
-  const notification = document.createElement('div');
-  notification.className = 'space-notification';
-  notification.textContent = message;
-  document.body.appendChild(notification);
-  
-  setTimeout(() => notification.remove(), 3000);
-}
-
-function closeModal(){
-  modal.setAttribute("aria-hidden","true");
-  document.body.style.overflow = "";
-}
-
-modal.addEventListener("click", (e)=> { if(e.target === modal) closeModal(); });
-modalClose.addEventListener("click", closeModal);
-window.addEventListener("keydown", (e)=> { 
-  if(e.key === "Escape" && modal.getAttribute("aria-hidden")==="false") closeModal(); 
-});
-
-async function fetchAPODRange(startDate, endDate){
-  console.log('Fetching APOD data from class-provided JSON feed for:', {
-    start: fmt(startDate),
-    end: fmt(endDate)
-  });
-
-  // Fetch all data from the class-provided JSON feed
-  const res = await fetch(APOD_DATA_URL);
-  if(!res.ok){
-    const text = await res.text();
-    throw new Error(`APOD data fetch failed (${res.status}): ${text || res.statusText}`);
-  }
-  
-  const allData = await res.json();
-  console.log('Fetched', allData.length, 'total entries from JSON feed');
-  
-  // Filter data based on date range
-  const startStr = fmt(startDate);
-  const endStr = fmt(endDate);
-  
-  const filteredData = allData.filter(item => {
-    return item.date >= startStr && item.date <= endStr;
-  });
-  
-  console.log('Filtered to', filteredData.length, 'entries in date range');
-  
-  // Sort by date (newest first) and return the filtered data
-  const sortedData = filteredData.sort((a,b)=> b.date.localeCompare(a.date));
-  
-  // Take up to 9 items for display
-  return sortedData.slice(0, 9);
-}
-
-function setStatus(msg=""){ statusTx.textContent = msg; }
-function setLoading(on){ loading.style.display = on ? "inline-flex" : "none"; }
-
-function buildCard(item){
-  const card = document.createElement("article");
-  card.className = "card";
-  card.tabIndex = 0;
-  card.setAttribute("role","button");
-  card.setAttribute("aria-label", `${item.title} (${item.date})`);
-
-  const wrap = document.createElement("div");
-  wrap.className = "thumb-wrap";
-
-  const img = new Image();
-  const thumbSrc = item.media_type === "video" ? (item.thumbnail_url || item.url) : (item.url);
-  img.src = thumbSrc;
-  img.alt = item.title || (item.media_type === "video" ? "Video thumbnail" : "APOD image");
-  img.className = "thumb";
-  wrap.appendChild(img);
-
-  // Add favorite button
-  const favoriteBtn = document.createElement("button");
-  favoriteBtn.className = "favorite-btn";
-  favoriteBtn.dataset.date = item.date;
-  favoriteBtn.innerHTML = favoritesManager.isFavorite(item) ? '⭐' : '☆';
-  favoriteBtn.classList.toggle('favorited', favoritesManager.isFavorite(item));
-  favoriteBtn.setAttribute('aria-label', 'Toggle favorite');
-  favoriteBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    favoritesManager.toggleFavorite(item);
-  });
-  wrap.appendChild(favoriteBtn);
-
-  if(item.media_type === "video"){
-    const badge = document.createElement("div");
-    badge.className = "badge";
-    badge.textContent = "VIDEO";
-    wrap.appendChild(badge);
-  }
-
-  const meta = document.createElement("div");
-  meta.className = "meta";
-  const h3 = document.createElement("h3");
-  h3.className = "title";
-  h3.textContent = item.title || "Untitled";
-  const date = document.createElement("div");
-  date.className = "date";
-  date.textContent = new Date(item.date).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
-
-  meta.appendChild(h3);
-  meta.appendChild(date);
-  card.appendChild(wrap);
-  card.appendChild(meta);
-
-  // Enhanced event listeners with audio
-  card.addEventListener("click", () => {
-    spaceAudio.play('woosh');
-    openModal(item);
-  });
-  
-  card.addEventListener("keydown", (e) => { 
-    if(e.key === "Enter" || e.key === " ") {
-      spaceAudio.play('woosh');
-      openModal(item);
-    }
-  });
-
-  // Hover sound effects
-  card.addEventListener("mouseenter", () => {
-    spaceAudio.play('hover');
-  });
-
-  return card;
-}
-
-async function runQuery(){
-  try{
-    setLoading(true);
-    setStatus("Preparing your space gallery…");
-    gallery.innerHTML = "";
-    spaceAudio.play('woosh');
-
-    let s = startInp.value ? new Date(startInp.value) : null;
-    let e = endInp.value ? new Date(endInp.value) : null;
-
-    // Ensure we get data from the selected date range
-    if(!s && !e){
-      // Default: use 9 consecutive days that should have data in the JSON feed
-      e = new Date(2025, 9, 2); // October 2, 2025
-      s = new Date(2025, 8, 24); // September 24, 2025 (9 consecutive days)
-    }else if(s && !e){
-      // Start date provided: calculate end date (9 consecutive days)
-      s = clampDate(s);
-      e = new Date(s);
-      e.setDate(e.getDate() + 8); // 9 consecutive days (start day + 8 more)
-      e = clampDate(e);
-    }else if(!s && e){
-      // End date provided: calculate start date (9 consecutive days)
-      e = clampDate(e);
-      s = new Date(e);
-      s.setDate(s.getDate() - 8); // 9 consecutive days (8 days before + end day)
-      s = clampDate(s);
-    }else{
-      // Both dates provided: use as-is with clamping
-      s = clampDate(s); 
-      e = clampDate(e);
-    }
-
-    // Update the input fields to reflect the actual date range
-    startInp.value = fmt(s);
-    endInp.value = fmt(e);
-
-    const dayCount = Math.min(diffDays(s, e) + 1, 9); // Limit to 9 items max
-    setStatus(`Fetching space images from ${fmt(s)} to ${fmt(e)}…`);
-    
-    const items = await fetchAPODRange(s, e);
-
-    if(items.length === 0){
-      setStatus(`No APOD data available for the selected date range.`);
+// Scroll event for navbar background
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
     } else {
-      setStatus(`Successfully loaded ${items.length} space image(s).`);
-      spaceAudio.play('success');
+        navbar.classList.remove('scrolled');
     }
+});
 
-    const frag = document.createDocumentFragment();
-    items.forEach(it => frag.appendChild(buildCard(it)));
-    gallery.appendChild(frag);
-
-    // Update keyboard navigation and favorites
-    keyboardNav.updateCards();
-    favoritesManager.updateFavoriteButtons();
-
-  }catch(err){
-    console.error('APOD fetch error:', err);
-    setStatus(`Error: ${err.message}`);
-  }finally{
-    setLoading(false);
-  }
+// Mobile menu toggle
+if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileMenuBtn.classList.toggle('active');
+        mobileMenu.classList.toggle('active');
+        document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+    });
 }
 
-// ====== ANIMATIONS ======
-function initStarField() {
-  const starField = document.createElement('div');
-  starField.className = 'star-field';
-  document.body.prepend(starField);
+// Close mobile menu on link click
+mobileLinks.forEach(link => {
+    link.addEventListener('click', () => {
+        mobileMenuBtn.classList.remove('active');
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+});
 
-  // Create stars
-  const numStars = 200;
-  for (let i = 0; i < numStars; i++) {
-    const star = document.createElement('div');
-    star.className = 'star';
-    star.style.width = Math.random() * 2 + 'px';
-    star.style.height = star.style.width;
-    star.style.left = Math.random() * 100 + '%';
-    star.style.top = Math.random() * 100 + '%';
-    star.style.setProperty('--twinkle-duration', (Math.random() * 3 + 2) + 's');
-    star.style.setProperty('--twinkle-delay', (Math.random() * 3) + 's');
-    starField.appendChild(star);
-  }
+// Close mobile menu when clicking outside
+mobileMenu.addEventListener('click', (e) => {
+    if (e.target === mobileMenu) {
+        mobileMenuBtn.classList.remove('active');
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
 
-  // Create shooting stars
-  const numShootingStars = 5;
-  for (let i = 0; i < numShootingStars; i++) {
-    const star = document.createElement('div');
-    star.className = 'shooting-star';
-    star.style.top = Math.random() * 50 + '%';
-    star.style.left = '100%';
-    star.style.setProperty('--shooting-delay', (Math.random() * 15) + 's');
-    starField.appendChild(star);
-  }
+// Smooth scroll for navigation links
+function scrollToSection(selector) {
+    const element = document.querySelector(selector);
+    if (element) {
+        element.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
 }
 
-function initImageReveal() {
-  const observer = new IntersectionObserver((entries) => {
+// Add click handlers to all navigation links
+allNavLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = link.getAttribute('href');
+        scrollToSection(href);
+    });
+});
+
+// ==================== APOD Gallery Functionality ==================== //
+// This section handles fetching and displaying 9 consecutive days of APOD data
+// Flow: User selects date → Calculate 9 dates → Fetch data → Create gallery items → Display
+
+// Format date to YYYY-MM-DD
+function formatDate(date) {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Get dates for 9 consecutive days
+// Takes an end date and returns an array of 9 dates leading up to and including that date
+function getDateRange(endDate) {
+    const dates = [];
+    const end = new Date(endDate);
+    
+    // Loop from 8 days ago to today (total of 9 days)
+    for (let i = 8; i >= 0; i--) {
+        const date = new Date(end);
+        date.setDate(end.getDate() - i);
+        dates.push(formatDate(date));
+    }
+    
+    // Returns array with 9 dates in chronological order
+    return dates;
+}
+
+// Fetch APOD data for multiple dates
+// This function handles the loading state to provide user feedback
+// Includes fallback from local file to CDN if needed
+async function fetchAPODData(dates) {
+    // Get references to the loading, error, and gallery elements
+    const loadingMessage = document.getElementById('loadingMessage');
+    const errorMessage = document.getElementById('errorMessage');
+    const apodGallery = document.getElementById('apodGallery');
+    
+    // STEP 1: Show loading message while data is being fetched
+    // This lets users know the app is working and data is being loaded
+    loadingMessage.style.display = 'block';
+    errorMessage.style.display = 'none';
+    apodGallery.innerHTML = '';  // Clear any previous gallery items
+    
+    try {
+        let response;
+        let dataSource = 'local';
+        
+        // Try to fetch from local file first (most reliable)
+        try {
+            response = await fetch(APOD_DATA_URL);
+            if (!response.ok) throw new Error('Local file not accessible');
+        } catch (localError) {
+            // If local file fails, try CDN as backup
+            console.log('Local data not available, trying CDN...');
+            dataSource = 'CDN';
+            response = await fetch(APOD_CDN_URL);
+        }
+        
+        // Check if the fetch was successful
+        if (!response.ok) {
+            throw new Error('Failed to fetch APOD data from both sources');
+        }
+        
+        // Parse the JSON data
+        const allApodData = await response.json();
+        console.log(`Successfully loaded APOD data from ${dataSource}`);
+        
+        // Filter the data to get only the 9 dates we need
+        const filteredData = allApodData.filter(apod => dates.includes(apod.date));
+        
+        // Sort by date to ensure correct order (oldest to newest)
+        filteredData.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        // STEP 2: Hide loading message after data is successfully loaded
+        // Loading is complete, so we remove the loading indicator
+        loadingMessage.style.display = 'none';
+        
+        // Check if we got any data
+        if (filteredData.length === 0) {
+            throw new Error('No APOD data found for the selected dates');
+        }
+        
+        // STEP 3: Display gallery with the filtered data
+        // The gallery will now appear on the page
+        displayAPODGallery(filteredData);
+        
+        // Scroll to gallery smoothly after a short delay
+        setTimeout(() => {
+            apodGallery.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 300);
+        
+    } catch (error) {
+        // Log the error to console for debugging
+        console.error('Error fetching APOD data:', error);
+        
+        // STEP 2 (Error): Hide loading and show error message
+        // If something goes wrong, remove loading and show an error
+        loadingMessage.style.display = 'none';
+        errorMessage.style.display = 'flex';
+        document.getElementById('errorText').textContent = 
+            'Failed to load APOD data. Please try again later.';
+    }
+}
+
+// Create a single APOD gallery item dynamically
+// This function takes APOD data and creates an HTML element with image, title, and date
+// SUPPORTS BOTH IMAGES AND VIDEOS from NASA APOD API
+function createAPODItem(apod) {
+    // Create a new div element for the gallery item
+    const item = document.createElement('div');
+    item.className = 'apod-item animate-on-scroll';
+    
+    // STEP 1: Check if the media is a video or an image
+    // API provides 'media_type' field: either 'image' or 'video'
+    const isVideo = apod.media_type === 'video';
+    
+    // STEP 2: Create the media element (either video or image)
+    let mediaHTML;
+    if (isVideo) {
+        // Handle VIDEO entries by creating an embedded iframe
+        // Converts YouTube/Vimeo URLs to embed format
+        const embedUrl = getEmbedUrl(apod.url);
+        mediaHTML = `
+            <div class="apod-item-image">
+                <iframe src="${embedUrl}" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen
+                        loading="lazy"></iframe>
+                <div class="video-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    VIDEO
+                </div>
+            </div>
+        `;
+    } else {
+        // Handle IMAGE entries by creating an img element
+        // Uses the URL from the API data
+        // Add onerror handler to show fallback if image fails to load
+        console.log('Creating image for:', apod.title, 'URL:', apod.url);
+        mediaHTML = `
+            <div class="apod-item-image">
+                <img src="${apod.url}" 
+                     alt="${apod.title}" 
+                     loading="lazy"
+                     onerror="this.onerror=null; this.style.background='#ff0000'; console.error('Failed to load:', this.src);"
+                     onload="console.log('Image loaded successfully:', this.src);">
+            </div>
+        `;
+    }
+    
+    // Build the complete gallery item HTML with image, title, and date
+    // Uses template literals to insert API data dynamically
+    item.innerHTML = `
+        ${mediaHTML}
+        <div class="apod-item-content">
+            <div class="apod-item-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                ${apod.date}
+            </div>
+            <h3 class="apod-item-title">${apod.title}</h3>
+            <p class="apod-item-excerpt">${truncateText(apod.explanation, 150)}</p>
+        </div>
+    `;
+    
+    // Add click event listener to open modal when gallery item is clicked
+    item.addEventListener('click', () => openModal(apod));
+    
+    // Return the completed gallery item element
+    return item;
+}
+
+// Display the APOD gallery by creating all 9 gallery items dynamically
+// This function takes an array of APOD data and displays it on the page
+function displayAPODGallery(apodData) {
+    // Get the gallery container element from the HTML
+    const gallery = document.getElementById('apodGallery');
+    
+    // Debug: Log the data being displayed
+    console.log('Displaying APOD gallery with', apodData.length, 'items');
+    console.log('First item:', apodData[0]);
+    
+    // Clear any existing content in the gallery
+    gallery.innerHTML = '';
+    
+    // Loop through each APOD data object (should be 9 items)
+    // For each item, create a gallery card and add it to the page
+    apodData.forEach(apod => {
+        // Create a gallery item with image, title, and date
+        const item = createAPODItem(apod);
+        
+        // Add the newly created item to the gallery container
+        gallery.appendChild(item);
+    });
+    
+    // Re-observe elements for scroll animations
+    observeAnimations();
+}
+
+// Truncate text to specified length
+function truncateText(text, maxLength) {
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+}
+
+// ================================
+// VIDEO URL CONVERSION HELPERS
+// ================================
+
+// Convert video URLs to embeddable format
+// Supports YouTube and Vimeo videos from NASA APOD
+// Example: youtube.com/watch?v=abc123 → youtube.com/embed/abc123
+function getEmbedUrl(url) {
+    // Handle YouTube URLs - converts to embed format
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        const videoId = extractYouTubeID(url);
+        return `https://www.youtube.com/embed/${videoId}`;
+    }
+    // Handle Vimeo URLs - converts to player format
+    if (url.includes('vimeo.com')) {
+        const videoId = url.split('/').pop();
+        return `https://player.vimeo.com/video/${videoId}`;
+    }
+    // Return original URL if not YouTube or Vimeo
+    return url;
+}
+
+// Extract YouTube video ID from various URL formats
+// Handles: youtu.be/ID, youtube.com/watch?v=ID, youtube.com/embed/ID, etc.
+function extractYouTubeID(url) {
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+}
+
+// ==================== Modal Functionality ==================== //
+// Modal opens when a gallery item is clicked
+// Shows: full-size image/video, title, date, and complete explanation
+// SUPPORTS BOTH IMAGES AND VIDEOS - detects media_type and displays accordingly
+
+// Get modal elements from the HTML
+const modal = document.getElementById('apodModal');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+
+// Open modal and display APOD details
+// This function is called when a user clicks on a gallery item
+function openModal(apod) {
+    // Get all the modal content elements
+    const modalMedia = document.getElementById('modalMedia');
+    const modalDate = document.getElementById('modalDate');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalExplanation = document.getElementById('modalExplanation');
+    const modalCopyright = document.getElementById('modalCopyright');
+    
+    // STEP 1: Check if the APOD is a video or image
+    // API provides 'media_type' field: either 'image' or 'video'
+    const isVideo = apod.media_type === 'video';
+    
+    // STEP 2: Display full-size video or image in the modal
+    if (isVideo) {
+        // Handle VIDEO entries - creates embedded iframe with 16:9 aspect ratio
+        // Converts YouTube/Vimeo URLs to embed format using getEmbedUrl()
+        const embedUrl = getEmbedUrl(apod.url);
+        modalMedia.innerHTML = `
+            <iframe src="${embedUrl}" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen
+                    style="width: 100%; aspect-ratio: 16/9;"></iframe>
+        `;
+    } else {
+        // Handle IMAGE entries - uses HD URL if available for better quality
+        modalMedia.innerHTML = `<img src="${apod.hdurl || apod.url}" alt="${apod.title}">`;
+    }
+    
+    // Display the date with calendar icon
+    modalDate.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        ${apod.date}
+    `;
+    
+    // Display the title
+    modalTitle.textContent = apod.title;
+    
+    // Display the full explanation (complete description of the image)
+    modalExplanation.textContent = apod.explanation;
+    
+    // Display copyright information if available
+    modalCopyright.textContent = apod.copyright ? `© ${apod.copyright}` : '';
+    
+    // Show the modal by adding the 'active' class
+    modal.classList.add('active');
+    
+    // Prevent scrolling on the page behind the modal
+    document.body.style.overflow = 'hidden';
+}
+
+// Close modal and restore page scrolling
+function closeModal() {
+    // Remove the 'active' class to hide the modal
+    modal.classList.remove('active');
+    
+    // Restore page scrolling
+    // Restore page scrolling
+    document.body.style.overflow = '';
+}
+
+// Modal close handlers - users can close the modal in multiple ways:
+// 1. Click the X button
+modalClose.addEventListener('click', closeModal);
+
+// 2. Click outside the modal (on the overlay)
+modalOverlay.addEventListener('click', closeModal);
+
+// 3. Press the Escape key on keyboard
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// ==================== Date Selector ==================== //
+const endDateInput = document.getElementById('endDate');
+const fetchBtn = document.getElementById('fetchBtn');
+
+// Set default date to October 31, 2024 (APOD data availability)
+const today = new Date('2024-10-31');
+endDateInput.value = formatDate(today);
+endDateInput.max = formatDate(today);
+
+// Fetch button handler
+fetchBtn.addEventListener('click', () => {
+    const endDate = endDateInput.value;
+    if (!endDate) {
+        alert('Please select an end date');
+        return;
+    }
+    
+    const dates = getDateRange(endDate);
+    fetchAPODData(dates);
+});
+
+// Allow Enter key to trigger fetch
+endDateInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        fetchBtn.click();
+    }
+});
+
+// Auto-load gallery on page load with last 9 days
+document.addEventListener('DOMContentLoaded', () => {
+    const dates = getDateRange(today);
+    fetchAPODData(dates);
+});
+
+// ==================== Scroll Animations ==================== //
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0) scale(1)';
-      }
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
     });
-  }, { threshold: 0.1 });
+}, observerOptions);
 
-  document.querySelectorAll('.card').forEach(card => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(20px) scale(0.95)';
-    card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
-    observer.observe(card);
-  });
+// Observe all elements with animate-on-scroll class
+function observeAnimations() {
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
 }
 
-function enhanceModalTransitions() {
-  document.documentElement.style.setProperty('--modal-transition', '0.5s');
-  const modal = $('#modal');
-  modal.style.transition = 'backdrop-filter var(--modal-transition), background-color var(--modal-transition)';
-  
-  const dialog = modal.querySelector('.modal-dialog');
-  if (dialog) {
-    dialog.style.transition = 'transform var(--modal-transition), opacity var(--modal-transition)';
-    dialog.style.transform = 'scale(0.95)';
-    dialog.style.opacity = '0';
-  }
+// ==================== Mars Rover Tabs ==================== //
+const tabTriggers = document.querySelectorAll('.tab-trigger');
+const tabContents = document.querySelectorAll('.tab-content');
+
+tabTriggers.forEach(trigger => {
+    trigger.addEventListener('click', () => {
+        const tabName = trigger.getAttribute('data-tab');
+        
+        // Remove active class from all triggers and contents
+        tabTriggers.forEach(t => t.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        
+        // Add active class to clicked trigger and corresponding content
+        trigger.classList.add('active');
+        const selectedContent = document.getElementById(tabName);
+        if (selectedContent) {
+            selectedContent.classList.add('active');
+        }
+    });
+});
+
+// ==================== Mars Rover Photos Data ==================== //
+const marsPhotos = {
+    curiosity: [
+        {
+            id: 1,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Front Hazard Avoidance Camera',
+            sol: 3897,
+            earth_date: '2024-10-15'
+        },
+        {
+            id: 2,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Mast Camera',
+            sol: 3896,
+            earth_date: '2024-10-14'
+        },
+        {
+            id: 3,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Navigation Camera',
+            sol: 3895,
+            earth_date: '2024-10-13'
+        },
+        {
+            id: 4,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Chemistry Camera',
+            sol: 3894,
+            earth_date: '2024-10-12'
+        }
+    ],
+    perseverance: [
+        {
+            id: 5,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Front Left Hazard Camera',
+            sol: 945,
+            earth_date: '2024-10-20'
+        },
+        {
+            id: 6,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Rear Right Hazard Camera',
+            sol: 944,
+            earth_date: '2024-10-19'
+        },
+        {
+            id: 7,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'SuperCam Remote Micro-Imager',
+            sol: 943,
+            earth_date: '2024-10-18'
+        },
+        {
+            id: 8,
+            img_src: 'https://images.unsplash.com/photo-1527826507412-72e447368aa1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXJzJTIwcGxhbmV0JTIwc3VyZmFjZXxlbnwxfHx8fDE3NjIxNjg5MDh8MA&ixlib=rb-4.1.0&q=80&w=800',
+            camera: 'Mastcam-Z',
+            sol: 942,
+            earth_date: '2024-10-17'
+        }
+    ]
+};
+
+// Function to create Mars photo card
+function createMarsCard(photo) {
+    return `
+        <div class="mars-card animate-on-scroll">
+            <div class="mars-card-image">
+                <img src="${photo.img_src}" alt="Mars - ${photo.camera}" loading="lazy">
+            </div>
+            <div class="mars-card-content">
+                <div class="mars-camera">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    <p>${photo.camera}</p>
+                </div>
+                <div class="mars-meta">
+                    <span>Sol ${photo.sol}</span>
+                    <span>${photo.earth_date}</span>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
-// Enhanced modal open/close animations
-const originalOpenModal = openModal;
-openModal = function(item) {
-  originalOpenModal(item);
-  requestAnimationFrame(() => {
-    const dialog = modal.querySelector('.modal-dialog');
-    if (dialog) {
-      dialog.style.transform = 'scale(1)';
-      dialog.style.opacity = '1';
+// Populate Mars rover photos
+function populateMarsPhotos() {
+    const curiosityGrid = document.querySelector('#curiosity .mars-grid');
+    const perseveranceGrid = document.querySelector('#perseverance .mars-grid');
+    
+    if (curiosityGrid) {
+        curiosityGrid.innerHTML = marsPhotos.curiosity.map(photo => createMarsCard(photo)).join('');
     }
-  });
-};
-
-const originalCloseModal = closeModal;
-closeModal = function() {
-  const dialog = modal.querySelector('.modal-dialog');
-  if (dialog) {
-    dialog.style.transform = 'scale(0.95)';
-    dialog.style.opacity = '0';
-    setTimeout(() => {
-      originalCloseModal();
-    }, 500);
-  } else {
-    originalCloseModal();
-  }
-};
-
-// ====== INIT ======
-setupFactBox();
-initDates();
-initStarField();
-enhanceModalTransitions();
-
-goBtn.addEventListener("click", runQuery);
-
-// Enhance gallery after each query
-const originalRunQuery = runQuery;
-runQuery = async function() {
-  await originalRunQuery();
-  initImageReveal();
-};
-
-// Enhanced button event listeners
-goBtn.addEventListener("click", runQuery);
-
-// Sound toggle button
-const soundToggle = $("#sound-toggle");
-soundToggle.addEventListener("click", () => {
-  const enabled = spaceAudio.toggle();
-  soundToggle.innerHTML = enabled ? '🔊' : '🔇';
-  soundToggle.classList.toggle('disabled', !enabled);
-  spaceAudio.play('click');
-  showNotification(`Sound effects ${enabled ? 'enabled' : 'disabled'}`);
-});
-
-// Help toggle button
-const helpToggle = $("#help-toggle");
-helpToggle.addEventListener("click", () => {
-  keyboardNav.toggleHelpOverlay();
-  spaceAudio.play('click');
-});
-
-// Pressing Enter in date inputs triggers fetch
-[startInp, endInp].forEach(inp => {
-  inp.addEventListener("keydown", e => { if(e.key === "Enter") runQuery(); });
-});
-
-// ====== MUSIC RECOMMENDATION SYSTEM ======
-class MusicRecommendation {
-  constructor() {
-    this.musicSection = $("#musicRecommendation");
-    this.closeButton = $("#musicClose");
-    this.spotifyLink = document.querySelector('.spotify-link');
-    this.init();
-  }
-
-  init() {
-    // Handle close button
-    this.closeButton?.addEventListener('click', () => {
-      this.hide();
-      spaceAudio.sounds.click?.();
-    });
-
-    // Handle Spotify link clicks
-    this.spotifyLink?.addEventListener('click', () => {
-      spaceAudio.sounds.success?.();
-      showNotification('🎵 Opening cosmic soundtrack in Spotify...');
-    });
-
-    // Auto-hide after 10 seconds if user doesn't interact
-    setTimeout(() => {
-      if (this.musicSection && !this.musicSection.classList.contains('hidden')) {
-        this.autoHide();
-      }
-    }, 10000);
-
-    // Show with animation
-    this.show();
-  }
-
-  show() {
-    if (this.musicSection) {
-      this.musicSection.classList.remove('hidden');
-      this.musicSection.style.animation = 'musicSlideIn 0.8s ease-out';
+    
+    if (perseveranceGrid) {
+        perseveranceGrid.innerHTML = marsPhotos.perseverance.map(photo => createMarsCard(photo)).join('');
     }
-  }
-
-  hide() {
-    if (this.musicSection) {
-      this.musicSection.style.animation = 'musicSlideIn 0.3s ease-out reverse';
-      setTimeout(() => {
-        this.musicSection.classList.add('hidden');
-      }, 300);
-    }
-  }
-
-  autoHide() {
-    if (this.musicSection) {
-      this.musicSection.style.opacity = '0.7';
-      setTimeout(() => this.hide(), 2000);
-    }
-  }
+    
+    // Re-observe new elements
+    observeAnimations();
 }
 
-// Auto-load on start with spectacular entrance
-window.addEventListener('load', () => {
-  console.log('🚀 NASA Space Explorer loaded - prepare for liftoff!');
-  
-  // Enable audio after user interaction
-  document.addEventListener('click', () => {
-    spaceAudio.enabled = true;
-  }, { once: true });
-  
-  runQuery();
-  
-  // Initialize music recommendation system
-  setTimeout(() => {
-    new MusicRecommendation();
-  }, 2000);
-  
-  // Show welcome message
-  setTimeout(() => {
-    showNotification('🚀 Welcome to NASA Space Explorer! Press H for keyboard shortcuts.');
-  }, 1000);
+// ==================== ISS Tracker ==================== //
+let issPosition = {
+    latitude: 28.5,
+    longitude: -80.6
+};
+
+function updateISSPosition() {
+    // Simulate ISS movement
+    issPosition.latitude = (issPosition.latitude + 0.5) % 90;
+    issPosition.longitude = (issPosition.longitude + 2.5) % 180;
+    
+    // Update display
+    const latElement = document.getElementById('issLat');
+    const lonElement = document.getElementById('issLon');
+    
+    if (latElement && lonElement) {
+        latElement.textContent = `${issPosition.latitude.toFixed(2)}°`;
+        lonElement.textContent = `${issPosition.longitude.toFixed(2)}°`;
+    }
+}
+
+// Update ISS position every 5 seconds
+setInterval(updateISSPosition, 5000);
+
+// ==================== Active Nav Link Highlighting ==================== //
+const sections = document.querySelectorAll('section[id], main[id]');
+const navLinksForHighlight = document.querySelectorAll('.nav-link');
+
+function highlightNavLink() {
+    let current = '';
+    
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        
+        if (window.scrollY >= (sectionTop - 150)) {
+            current = section.getAttribute('id');
+        }
+    });
+    
+    navLinksForHighlight.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+            link.classList.add('active');
+        }
+    });
+}
+
+window.addEventListener('scroll', highlightNavLink);
+
+// ==================== Initialize ==================== //
+document.addEventListener('DOMContentLoaded', () => {
+    // Set current year in footer
+    const yearElement = document.getElementById('currentYear');
+    if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
+    }
+    
+    // Display random space fact
+    displayRandomFact();
+    
+    // Populate Mars photos
+    populateMarsPhotos();
+    
+    // Initialize scroll animations
+    observeAnimations();
+    
+    // Highlight initial nav link
+    highlightNavLink();
 });
+
+// ==================== Accessibility Enhancements ==================== //
+// Handle keyboard navigation
+document.addEventListener('keydown', (e) => {
+    // Close mobile menu with Escape key
+    if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+        mobileMenuBtn.classList.remove('active');
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
+
+// Focus trap in mobile menu
+if (mobileMenu) {
+    const focusableElements = mobileMenu.querySelectorAll('a, button');
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+    
+    mobileMenu.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+            if (e.shiftKey) {
+                if (document.activeElement === firstFocusable) {
+                    e.preventDefault();
+                    lastFocusable.focus();
+                }
+            } else {
+                if (document.activeElement === lastFocusable) {
+                    e.preventDefault();
+                    firstFocusable.focus();
+                }
+            }
+        }
+    });
+}
+
+// ==================== Console Easter Egg ==================== //
+console.log('%c🚀 NASA Space Explorer', 'font-size: 20px; font-weight: bold; color: #0B3D91;');
+console.log('%cExploring the universe, one line of code at a time.', 'font-size: 14px; color: #FC3D21;');
+console.log('%cFeaturing APOD Gallery with 9 consecutive days of stunning imagery!', 'font-size: 12px; color: #4B9FD5;');
+console.log('%cGet your free NASA API key: https://api.nasa.gov/', 'font-size: 12px; color: #FFD700;');
+console.log('%cBuilt with vanilla HTML, CSS, and JavaScript', 'font-size: 11px; color: #a0a0a0;');
